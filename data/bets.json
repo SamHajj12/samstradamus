@@ -1,6 +1,31 @@
 {
   "schema_version": 1,
-  "last_updated": null,
-  "bets": [],
+  "last_updated": "2026-12-01",
+  "bets": [
+    {
+      "date": "2026-12-01",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Tennessee -5.5",
+      "line": -5.5,
+      "odds": "+123",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": null,
+      "net_units": null
+    },
+    {
+      "date": "2026-12-01",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Hawaii / San Diego Over 140.5",
+      "line": 140.5,
+      "odds": "-111",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": null,
+      "net_units": null
+    }
+  ],
   "note": "Only wagers explicitly confirmed as placed by Sam belong in this file. Do not publish unplaced recommendations."
 }
