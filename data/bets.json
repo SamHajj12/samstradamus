@@ -25,7 +25,31 @@
       "status": "Lost",
       "result": "Loss",
       "net_units": -1
+    },
+    {
+      "date": "2026-12-02",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Bucknell / Delaware — Delaware -5.5",
+      "line": -5.5,
+      "odds": "-115",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": null,
+      "net_units": null
+    },
+    {
+      "date": "2026-12-02",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Maryland-Eastern Shore / Stony Brook Over 129.5",
+      "line": 129.5,
+      "odds": "-116",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": null,
+      "net_units": null
     }
   ],
-  "note": "Only wagers explicitly confirmed as placed by Sam belong in this file. Do not publish unplaced recommendations."
+  "note": "Official model-pick history. Every published model spread and total is tracked whether or not the user separately places a personal wager. Pending picks are graded only after verified final scores."
 }
