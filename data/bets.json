@@ -49,7 +49,27 @@
       "status": "Lost",
       "result": "Loss",
       "net_units": -1
+    },
+    {
+      "date": "2026-12-03",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Cal State Fullerton -6.5",
+      "line": -6.5,
+      "odds": "-106",
+      "stake_units": 1,
+      "status": "Pending"
+    },
+    {
+      "date": "2026-12-03",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Cal Poly / Cal State Northridge Under 173.5",
+      "line": 173.5,
+      "odds": "-113",
+      "stake_units": 1,
+      "status": "Pending"
     }
   ],
-  "note": "Official model-pick history. Every published model spread and total is tracked whether or not the user separately places a personal wager. Pending picks are graded only after verified final scores."
+  "note": "Official model-pick history. Every published model spread and total is tracked whether or not the user separately places a personal wager. Pending picks are graded only after verified final scores. Picks are model recommendations, not confirmation of a personal wager."
 }
