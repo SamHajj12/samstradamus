@@ -73,6 +73,28 @@
       "status": "Lost",
       "result": "Loss",
       "net_units": -1
+    },
+    {
+      "date": "2026-12-04",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Rice +1.5",
+      "line": 1.5,
+      "odds": "-123",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
+    },
+    {
+      "date": "2026-12-04",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Columbia / New Haven Over 129.5",
+      "line": 129.5,
+      "odds": "-113",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
     }
   ],
   "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
