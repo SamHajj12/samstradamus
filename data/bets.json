@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-03",
+  "last_updated": "2026-12-04",
   "bets": [
     {
       "date": "2026-12-01",
@@ -58,7 +58,9 @@
       "line": -6.5,
       "odds": "-112",
       "stake_units": 1,
-      "status": "Pending"
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.8929
     },
     {
       "date": "2026-12-03",
@@ -68,7 +70,9 @@
       "line": 173.5,
       "odds": "-113",
       "stake_units": 1,
-      "status": "Pending"
+      "status": "Lost",
+      "result": "Loss",
+      "net_units": -1
     }
   ],
   "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
