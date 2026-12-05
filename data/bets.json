@@ -93,8 +93,9 @@
       "line": 129.5,
       "odds": "-113",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.885
     }
   ],
   "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
