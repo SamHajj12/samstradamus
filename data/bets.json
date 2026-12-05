@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-04",
+  "last_updated": "2026-12-05",
   "bets": [
     {
       "date": "2026-12-01",
@@ -97,6 +97,27 @@
       "status": "Won",
       "result": "Win",
       "net_units": 0.885
+    },
+    {
+      "date": "2026-12-05",
+      "sport": "College Basketball",
+      "market": "Moneyline",
+      "wager": "UCLA Moneyline",
+      "odds": "+104",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
+    },
+    {
+      "date": "2026-12-05",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "TCU / Notre Dame Over 152.5",
+      "line": 152.5,
+      "odds": "-111",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
     }
   ],
   "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
