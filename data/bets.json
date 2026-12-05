@@ -82,8 +82,9 @@
       "line": 1.5,
       "odds": "-123",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.813
     },
     {
       "date": "2026-12-04",
