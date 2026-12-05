@@ -116,8 +116,9 @@
       "line": 152.5,
       "odds": "-111",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
+      "status": "Lost",
+      "result": "Loss",
+      "net_units": -1
     }
   ],
   "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
