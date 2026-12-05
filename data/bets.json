@@ -118,6 +118,17 @@
       "stake_units": 1,
       "status": "Pending",
       "result": "Pending"
+    },
+    {
+      "date": "2026-12-05",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Michigan +5.5",
+      "line": 5.5,
+      "odds": "-112",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
     }
   ],
   "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
