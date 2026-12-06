@@ -127,7 +127,7 @@
       "market": "Spread",
       "wager": "Missouri State +11.5",
       "line": 11.5,
-      "odds": "-116",
+      "odds": "-115",
       "stake_units": 1,
       "status": "Pending",
       "result": "Pending"
@@ -138,11 +138,11 @@
       "market": "Total",
       "wager": "NC State / Tennessee Over 146.5",
       "line": 146.5,
-      "odds": "-105",
+      "odds": "-110",
       "stake_units": 1,
       "status": "Pending",
       "result": "Pending"
     }
   ],
-  "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
+  "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
 }
