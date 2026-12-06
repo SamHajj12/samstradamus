@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-05",
+  "last_updated": "2026-12-06",
   "bets": [
     {
       "date": "2026-12-01",
@@ -105,8 +105,9 @@
       "wager": "UCLA Moneyline",
       "odds": "+104",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
+      "status": "Won",
+      "result": "Win",
+      "net_units": 1.04
     },
     {
       "date": "2026-12-05",
