@@ -23,6 +23,20 @@
       "stake_units": 1,
       "status": "Pending",
       "result": "Pending"
+    },
+    {
+      "date": "2026-12-06",
+      "sport": "NFL",
+      "market": "Player Prop",
+      "wager": "Carnell Tate Over 49.5 Receiving Yards",
+      "line": 49.5,
+      "odds": "-114",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "projection": 61.79,
+      "edge_yards": 12.29,
+      "matchup": "Washington Commanders at Tennessee Titans"
     }
   ],
   "note": "Official NFL model picks. Separate from the College Basketball ledger. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
