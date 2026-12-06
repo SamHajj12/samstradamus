@@ -120,6 +120,28 @@
       "status": "Lost",
       "result": "Loss",
       "net_units": -1
+    },
+    {
+      "date": "2026-12-06",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Missouri State +11.5",
+      "line": 11.5,
+      "odds": "-115",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
+    },
+    {
+      "date": "2026-12-06",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "NC State / Tennessee Over 146.5",
+      "line": 146.5,
+      "odds": "-105",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
     }
   ],
   "note": "Official model-pick history. Picks are entered after the user confirms placement and provides the actual odds received. Pending picks are graded only after verified final scores."
