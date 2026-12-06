@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "last_updated": "2026-12-06",
+  "bets": [
+    {
+      "date": "2026-12-06",
+      "sport": "NFL",
+      "market": "Spread",
+      "wager": "Jacksonville Jaguars +3",
+      "line": 3,
+      "odds": "+129",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
+    },
+    {
+      "date": "2026-12-06",
+      "sport": "NFL",
+      "market": "Total",
+      "wager": "Jaguars / Bears Under 42.5",
+      "line": 42.5,
+      "odds": "-102",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
+    }
+  ],
+  "note": "Official NFL model picks. Separate from the College Basketball ledger. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
+}
