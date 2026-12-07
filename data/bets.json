@@ -129,8 +129,9 @@
       "line": 11.5,
       "odds": "-115",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
+      "status": "Lost",
+      "result": "Loss",
+      "net_units": -1
     },
     {
       "date": "2026-12-06",
