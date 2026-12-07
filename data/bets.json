@@ -155,6 +155,17 @@
       "stake_units": 1,
       "status": "Pending",
       "result": "Pending"
+    },
+    {
+      "date": "2026-12-07",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Pennsylvania / Lafayette Under 151.5",
+      "line": 151.5,
+      "odds": "-108",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
