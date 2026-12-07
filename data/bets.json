@@ -144,28 +144,6 @@
       "status": "Won",
       "result": "Win",
       "net_units": 0.9091
-    },
-    {
-      "date": "2026-12-07",
-      "sport": "College Basketball",
-      "market": "Spread",
-      "wager": "Indiana +2.5",
-      "line": 2.5,
-      "odds": "-118",
-      "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
-    },
-    {
-      "date": "2026-12-07",
-      "sport": "College Basketball",
-      "market": "Total",
-      "wager": "Indiana / Iowa Over 140.5",
-      "line": 140.5,
-      "odds": "-105",
-      "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
