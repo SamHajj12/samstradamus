@@ -141,8 +141,9 @@
       "line": 146.5,
       "odds": "-110",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending"
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.9091
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
