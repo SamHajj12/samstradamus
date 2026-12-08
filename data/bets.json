@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-07",
+  "last_updated": "2026-12-08",
   "bets": [
     {
       "date": "2026-12-01",
@@ -168,6 +168,28 @@
       "status": "Lost",
       "result": "Loss",
       "net_units": -1
+    },
+    {
+      "date": "2026-12-08",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Penn State +7.5",
+      "line": 7.5,
+      "odds": "-103",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
+    },
+    {
+      "date": "2026-12-08",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Hofstra / Columbia Over 133.5",
+      "line": 133.5,
+      "odds": "-113",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
