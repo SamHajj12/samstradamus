@@ -1,7 +1,9 @@
 # Samstradamus — The Sports Betting Oracle
 
-Public dashboard for Sam's officially placed NFL and college basketball wagers, verified results, and performance tracking.
+Public dashboard for official model selections, verified results, and transparent performance tracking across NFL and men's NCAA Division I college basketball.
 
-The site will show only bets Sam explicitly confirms placing. Recommendations that are not placed will not appear in the public betting record.
+The public ledger records model picks, not claims that a personal wager was placed. Official selections are tracked with their date, market, line, odds, stake convention, and pending or graded result.
 
-Website files and deployment configuration are being prepared.
+The college basketball spread process and totals process are evaluated separately. The experimental totals-model redesign and validation plan are documented in [TOTALS_MODEL_V2.md](./TOTALS_MODEL_V2.md).
+
+Website: https://samhajj12.github.io/samstradamus/
