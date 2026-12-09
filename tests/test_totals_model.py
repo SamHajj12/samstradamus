@@ -1,5 +1,8 @@
+import sys
 import unittest
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))
 from totals_model import Team, american_odds_ev, expected_efficiency, simulate_game
 
 
