@@ -192,6 +192,26 @@
       "status": "Lost",
       "result": "Loss",
       "net_units": -1
+    },
+    {
+      "date": "2026-12-09",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Utah State +5.5",
+      "line": 5.5,
+      "odds": "-112",
+      "stake_units": 1,
+      "status": "Pending"
+    },
+    {
+      "date": "2026-12-09",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "New Mexico State / Saint Mary's Over 144.5",
+      "line": 144.5,
+      "odds": "-113",
+      "stake_units": 1,
+      "status": "Pending"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
