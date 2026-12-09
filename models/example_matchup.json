@@ -1,0 +1,35 @@
+{
+  "home": {
+    "name": "Example Home",
+    "adj_off": 110.0,
+    "adj_def": 98.0,
+    "tempo": 68.0,
+    "tov_rate": 0.16,
+    "orb_rate": 0.29,
+    "three_rate": 0.38,
+    "three_pct": 0.35,
+    "two_pct": 0.52,
+    "ftr": 0.30,
+    "ft_pct": 0.72,
+    "tempo_sd": 2.0
+  },
+  "away": {
+    "name": "Example Away",
+    "adj_off": 106.0,
+    "adj_def": 102.0,
+    "tempo": 66.0,
+    "tov_rate": 0.18,
+    "orb_rate": 0.27,
+    "three_rate": 0.36,
+    "three_pct": 0.34,
+    "two_pct": 0.50,
+    "ftr": 0.28,
+    "ft_pct": 0.70,
+    "tempo_sd": 2.2
+  },
+  "market": {
+    "total": 139.5,
+    "over_odds": -110,
+    "under_odds": -110
+  }
+}
