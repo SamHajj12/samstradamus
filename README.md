@@ -6,4 +6,10 @@ The public ledger records model picks, not claims that a personal wager was plac
 
 The college basketball spread process and totals process are evaluated separately. The experimental totals-model redesign and validation plan are documented in [TOTALS_MODEL_V2.md](./TOTALS_MODEL_V2.md).
 
+## Totals model implementation
+
+A first reproducible Monte Carlo prototype is in [models/totals_model.py](./models/totals_model.py), with an example input and automated unit tests. It simulates possession-level scoring outcomes, calibrates the event distribution to opponent-adjusted efficiency baselines, and compares the resulting total distribution with an optional market line.
+
+**Important:** this is prototype software, not a validated betting model. It does not fetch team ratings, injuries, lineups, or DraftKings prices. Inputs must be verified pregame snapshots. The model must pass historical walk-forward and holdout evaluation before it is described as validated or used as a proven edge.
+
 Website: https://samhajj12.github.io/samstradamus/
