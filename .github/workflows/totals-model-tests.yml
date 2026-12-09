@@ -1,0 +1,25 @@
+name: Test totals model
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "models/**"
+      - "tests/**"
+      - ".github/workflows/totals-model-tests.yml"
+  pull_request:
+    paths:
+      - "models/**"
+      - "tests/**"
+      - ".github/workflows/totals-model-tests.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Run example matchup
+        run: python models/totals_model.py models/example_matchup.json --simulations 5000
