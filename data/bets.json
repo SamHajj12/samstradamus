@@ -220,42 +220,6 @@
     {
       "date": "2026-12-10",
       "sport": "College Basketball",
-      "market": "Spread",
-      "wager": "Iowa +1.5",
-      "line": 1.5,
-      "odds": "-109",
-      "stake_units": 0,
-      "status": "Superseded",
-      "result": "Void",
-      "net_units": 0
-    },
-    {
-      "date": "2026-12-10",
-      "sport": "College Basketball",
-      "market": "Total",
-      "wager": "Iowa State / Iowa Over 131.5",
-      "line": 131.5,
-      "odds": "-111",
-      "stake_units": 0,
-      "status": "Superseded",
-      "result": "Void",
-      "net_units": 0
-    },
-    {
-      "date": "2026-12-10",
-      "sport": "College Basketball",
-      "market": "Spread",
-      "wager": "Delaware +2.5",
-      "line": 2.5,
-      "odds": "-114",
-      "stake_units": 0,
-      "status": "Superseded",
-      "result": "Void",
-      "net_units": 0
-    },
-    {
-      "date": "2026-12-10",
-      "sport": "College Basketball",
       "market": "Total",
       "wager": "Vermont / Merrimack Over 126.5",
       "line": 126.5,
