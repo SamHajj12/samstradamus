@@ -224,8 +224,10 @@
       "wager": "Iowa +1.5",
       "line": 1.5,
       "odds": "-109",
-      "stake_units": 1,
-      "status": "Pending"
+      "stake_units": 0,
+      "status": "Superseded",
+      "result": "Void",
+      "net_units": 0
     },
     {
       "date": "2026-12-10",
@@ -234,9 +236,31 @@
       "wager": "Iowa State / Iowa Over 131.5",
       "line": 131.5,
       "odds": "-111",
+      "stake_units": 0,
+      "status": "Superseded",
+      "result": "Void",
+      "net_units": 0
+    },
+    {
+      "date": "2026-12-10",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Delaware +2.5",
+      "line": 2.5,
+      "odds": "-114",
+      "stake_units": 1,
+      "status": "Pending"
+    },
+    {
+      "date": "2026-12-10",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Vermont / Merrimack Over 126.5",
+      "line": 126.5,
+      "odds": "-106",
       "stake_units": 1,
       "status": "Pending"
     }
   ],
-  "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
+  "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
 }
