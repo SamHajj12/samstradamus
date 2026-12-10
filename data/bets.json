@@ -248,8 +248,10 @@
       "wager": "Delaware +2.5",
       "line": 2.5,
       "odds": "-114",
-      "stake_units": 1,
-      "status": "Pending"
+      "stake_units": 0,
+      "status": "Superseded",
+      "result": "Void",
+      "net_units": 0
     },
     {
       "date": "2026-12-10",
@@ -258,6 +260,16 @@
       "wager": "Vermont / Merrimack Over 126.5",
       "line": 126.5,
       "odds": "-106",
+      "stake_units": 1,
+      "status": "Pending"
+    },
+    {
+      "date": "2026-12-10",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Maryland-Eastern Shore +36.5",
+      "line": 36.5,
+      "odds": "-111",
       "stake_units": 1,
       "status": "Pending"
     }
