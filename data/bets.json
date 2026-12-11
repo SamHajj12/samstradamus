@@ -274,6 +274,16 @@
       "odds": "-105",
       "stake_units": 1,
       "status": "Pending"
+    },
+    {
+      "date": "2026-12-11",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Army / Columbia Over 136.5",
+      "line": 136.5,
+      "odds": "-110",
+      "stake_units": 1,
+      "status": "Pending"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
