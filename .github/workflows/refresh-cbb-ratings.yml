@@ -24,7 +24,7 @@ jobs:
         run: python scripts/build_cbb_ratings.py
       - name: Commit refreshed ratings snapshot
         run: |
-          if git diff --quiet -- data/cbb-team-ratings.json; then
+          if [ -z "$(git status --porcelain -- data/cbb-team-ratings.json)" ]; then
             echo "Ratings snapshot unchanged."
             exit 0
           fi
