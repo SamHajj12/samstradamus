@@ -1,0 +1,33 @@
+name: Refresh NCAA basketball team ratings
+on:
+  schedule:
+    - cron: "30 14 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: refresh-cbb-ratings
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install data dependencies
+        run: python -m pip install --upgrade pip numpy pandas pyarrow requests
+      - name: Build current-season all-team ratings
+        run: python scripts/build_cbb_ratings.py
+      - name: Commit refreshed ratings snapshot
+        run: |
+          if git diff --quiet -- data/cbb-team-ratings.json; then
+            echo "Ratings snapshot unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cbb-team-ratings.json
+          git commit -m "Refresh NCAA MBB team ratings"
+          git push
