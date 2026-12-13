@@ -58,13 +58,13 @@
       "date": "2026-12-13",
       "sport": "NFL",
       "market": "Total",
-      "wager": "Chiefs / Bengals Under 47.5",
-      "line": 47.5,
-      "odds": "-109",
+      "wager": "Chiefs / Bengals Under 49.5",
+      "line": 49.5,
+      "odds": "-110",
       "stake_units": 1,
       "status": "Pending",
       "projection": 44.3,
-      "edge_points": 3.2,
+      "edge_points": 5.2,
       "matchup": "Kansas City Chiefs at Cincinnati Bengals"
     },
     {
