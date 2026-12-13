@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-06",
+  "last_updated": "2026-12-13",
   "bets": [
     {
       "date": "2026-12-06",
@@ -40,6 +40,45 @@
       "edge_yards": 12.29,
       "matchup": "Washington Commanders at Tennessee Titans",
       "net_units": 0.8771929824561403
+    },
+    {
+      "date": "2026-12-13",
+      "sport": "NFL",
+      "market": "Spread",
+      "wager": "Tennessee Titans +9.5",
+      "line": 9.5,
+      "odds": "-108",
+      "stake_units": 1,
+      "status": "Pending",
+      "projection": "Detroit by 7.5",
+      "edge_points": 2,
+      "matchup": "Tennessee Titans at Detroit Lions"
+    },
+    {
+      "date": "2026-12-13",
+      "sport": "NFL",
+      "market": "Total",
+      "wager": "Chiefs / Bengals Under 47.5",
+      "line": 47.5,
+      "odds": "-109",
+      "stake_units": 1,
+      "status": "Pending",
+      "projection": 44.3,
+      "edge_points": 3.2,
+      "matchup": "Kansas City Chiefs at Cincinnati Bengals"
+    },
+    {
+      "date": "2026-12-13",
+      "sport": "NFL",
+      "market": "Player Prop",
+      "wager": "Rashee Rice Over 44.5 Receiving Yards",
+      "line": 44.5,
+      "odds": "-113",
+      "stake_units": 1,
+      "status": "Pending",
+      "projection": 49.5,
+      "edge_yards": 5,
+      "matchup": "Kansas City Chiefs at Cincinnati Bengals"
     }
   ],
   "note": "Official NFL model picks. Separate from the College Basketball ledger. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
