@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-11",
+  "last_updated": "2026-12-13",
   "bets": [
     {
       "date": "2026-12-01",
@@ -264,6 +264,30 @@
       "status": "Won",
       "result": "Win",
       "net_units": 0.9091
+    },
+    {
+      "date": "2026-12-13",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Radford +19.5",
+      "line": 19.5,
+      "odds": "-108",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0
+    },
+    {
+      "date": "2026-12-13",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Radford / Virginia Tech Under 142.5",
+      "line": 142.5,
+      "odds": "-109",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
