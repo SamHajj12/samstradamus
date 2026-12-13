@@ -81,10 +81,13 @@
       "line": 44.5,
       "odds": "-113",
       "stake_units": 1,
-      "status": "Pending",
+      "status": "Lost",
       "projection": 49.5,
       "edge_yards": 5,
-      "matchup": "Kansas City Chiefs at Cincinnati Bengals"
+      "matchup": "Kansas City Chiefs at Cincinnati Bengals",
+      "result": "Loss",
+      "final_stat": "25 receiving yards",
+      "net_units": -1
     }
   ],
   "note": "Official NFL model picks. Separate from the College Basketball ledger. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores."
