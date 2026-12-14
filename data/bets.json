@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-13",
+  "last_updated": "2026-12-14",
   "bets": [
     {
       "date": "2026-12-01",
@@ -288,6 +288,26 @@
       "status": "Won",
       "result": "Win",
       "net_units": 0.9174311926605505
+    },
+    {
+      "date": "2026-12-14",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Oregon State -1.5",
+      "line": -1.5,
+      "odds": "+103",
+      "stake_units": 1,
+      "status": "Pending"
+    },
+    {
+      "date": "2026-12-14",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Northwestern State / UT Martin Over 131.5",
+      "line": 131.5,
+      "odds": "-114",
+      "stake_units": 1,
+      "status": "Pending"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
