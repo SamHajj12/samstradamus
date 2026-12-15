@@ -312,6 +312,30 @@
       "status": "Won",
       "result": "Win",
       "net_units": 0.8771929824561403
+    },
+    {
+      "date": "2026-12-15",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "North Carolina Central +31.5",
+      "line": 31.5,
+      "odds": "-115",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0
+    },
+    {
+      "date": "2026-12-15",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Milwaukee / Little Rock Over 151.5",
+      "line": 151.5,
+      "odds": "-106",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
