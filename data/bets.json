@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-15",
+  "last_updated": "2026-12-16",
   "bets": [
     {
       "date": "2026-12-01",
@@ -321,9 +321,9 @@
       "line": 31.5,
       "odds": "-115",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "net_units": 0
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.8695652173913043
     },
     {
       "date": "2026-12-15",
@@ -333,9 +333,9 @@
       "line": 151.5,
       "odds": "-106",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "net_units": 0
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.9433962264150944
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
