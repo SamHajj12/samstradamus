@@ -394,6 +394,16 @@
       "odds": "-109",
       "stake_units": 1,
       "status": "Pending"
+    },
+    {
+      "date": "2026-12-18",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Pepperdine / Montana Over 139.5",
+      "line": 139.5,
+      "odds": "-110",
+      "stake_units": 1,
+      "status": "Pending"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
