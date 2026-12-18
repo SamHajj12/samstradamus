@@ -393,7 +393,9 @@
       "line": -9.5,
       "odds": "-109",
       "stake_units": 1,
-      "status": "Pending"
+      "status": "Voided",
+      "result": "Superseded",
+      "net_units": 0
     },
     {
       "date": "2026-12-18",
@@ -402,6 +404,16 @@
       "wager": "Pepperdine / Montana Over 139.5",
       "line": 139.5,
       "odds": "-110",
+      "stake_units": 1,
+      "status": "Pending"
+    },
+    {
+      "date": "2026-12-18",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Indiana -8.5",
+      "line": -8.5,
+      "odds": "-114",
       "stake_units": 1,
       "status": "Pending"
     }
