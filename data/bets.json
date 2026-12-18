@@ -369,7 +369,9 @@
       "line": 6.5,
       "odds": "-106",
       "stake_units": 1,
-      "status": "Pending"
+      "status": "Lost",
+      "result": "Loss",
+      "net_units": -1
     },
     {
       "date": "2026-12-17",
@@ -379,7 +381,9 @@
       "line": 144.5,
       "odds": "-112",
       "stake_units": 1,
-      "status": "Pending"
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.8928571428571429
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
