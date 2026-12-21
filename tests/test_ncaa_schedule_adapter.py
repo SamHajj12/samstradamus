@@ -49,7 +49,9 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
     def test_collect_today_reports_source_rows_without_scope_error(self):
         original = fetch_ncaa_schedule.fetch_parquet
         original_espn = fetch_ncaa_schedule.fetch_espn_today
+        original_alias = fetch_ncaa_schedule.fetch_release_parquet
         try:
+            fetch_ncaa_schedule.fetch_release_parquet = lambda url: pd.DataFrame()
             fetch_ncaa_schedule.fetch_parquet = lambda path: (
                 self.teams if path.startswith("team_ids/") else self.schedule
             )
@@ -66,6 +68,7 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
         finally:
             fetch_ncaa_schedule.fetch_parquet = original
             fetch_ncaa_schedule.fetch_espn_today = original_espn
+            fetch_ncaa_schedule.fetch_release_parquet = original_alias
 
     def test_month_day_year_dates_are_normalized_for_filtering(self):
         schedule = self.schedule.copy()
@@ -88,11 +91,34 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
         finally:
             fetch_ncaa_schedule.fetch_parquet = original
             fetch_ncaa_schedule.fetch_espn_today = original_espn
+            fetch_ncaa_schedule.fetch_release_parquet = original_alias
 
     def test_required_schema_is_enforced(self):
         with self.assertRaises(ValueError):
             build_today_rows(pd.DataFrame([{"home": "Duke"}]), self.teams, "2026-12-21")
 
+
+
+    def test_espn_ids_bridge_to_ncaa_school_ids(self):
+        aliases = pd.DataFrame([
+            {"team_id": "150", "source": "ncaa", "source_id": "1", "id_kind": "school"},
+            {"team_id": "153", "source": "ncaa", "source_id": "2", "id_kind": "school"},
+            {"team_id": "999", "source": "ncaa", "source_id": "999", "id_kind": "school"},
+            {"team_id": "1", "source": "fox", "source_id": "1", "id_kind": "team"},
+        ])
+        bridge = fetch_ncaa_schedule.build_espn_ncaa_bridge(self.teams, aliases)
+        self.assertEqual(bridge, {"150": "1", "153": "2"})
+        payload = {"events": [{
+            "id": "bridge-game", "date": "2026-12-21T18:00:00Z",
+            "competitions": [{"competitors": [
+                {"homeAway": "home", "team": {"id": "150", "displayName": "Duke Blue Devils"}},
+                {"homeAway": "away", "team": {"id": "153", "displayName": "North Carolina Tar Heels"}}
+            ]}]
+        }]}
+        rows = fetch_ncaa_schedule.parse_espn_scoreboard(payload, self.teams, "2026-12-21", bridge)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["home_team"], "Duke")
+        self.assertEqual(rows[0]["away_team"], "North Carolina")
 
     def test_espn_scoreboard_parser_filters_to_d1_and_maps_status(self):
         payload = {"events": [{
