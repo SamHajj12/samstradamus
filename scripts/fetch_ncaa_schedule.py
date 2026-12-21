@@ -33,6 +33,11 @@ def _score_present(value: object) -> bool:
     return value is not None and not pd.isna(value)
 
 
+def _schema_columns(schedule: pd.DataFrame) -> tuple[str, str, str]:
+    date_col, home_col, away_col = _schema_columns(schedule)
+    return date_col, home_col, away_col
+
+
 def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) -> list[dict]:
     required_teams = {"id", "team"}
     if not required_teams.issubset(teams.columns):
@@ -44,6 +49,7 @@ def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) ->
         raise ValueError(f"schedule schema missing date/home/away fields; actual columns: {list(schedule.columns)}")
     crosswalk = teams.drop_duplicates("id")
     d1_names = {str(x).strip().casefold(): str(x).strip() for x in crosswalk["team"]}
+    d1_ids = {str(row.id).strip(): str(row.team).strip() for row in crosswalk.itertuples(index=False)}
     rows = []
     for raw in schedule.to_dict(orient="records"):
         date = str(raw.get(date_col, ""))[:10]
@@ -51,20 +57,30 @@ def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) ->
             continue
         home = str(raw.get(home_col, "")).strip()
         away = str(raw.get(away_col, "")).strip()
-        if home.casefold() not in d1_names or away.casefold() not in d1_names:
+        home = d1_names.get(home.casefold(), d1_ids.get(home))
+        away = d1_names.get(away.casefold(), d1_ids.get(away))
+        if home is None or away is None:
             continue
-        home = d1_names[home.casefold()]
-        away = d1_names[away.casefold()]
         hs = raw.get("home_score", raw.get("home_points"))
         aws = raw.get("away_score", raw.get("away_points"))
-        final = _score_present(hs) and _score_present(aws)
+        raw_status = str(raw.get("status", raw.get("game_status", ""))).strip().casefold()
+        if any(token in raw_status for token in ("cancel", "postpon")):
+            status = "canceled" if "cancel" in raw_status else "postponed"
+        elif any(token in raw_status for token in ("progress", "live", "in play", "halftime")):
+            status = "in_progress"
+        elif raw_status in {"final", "complete", "completed"}:
+            status = "final"
+        elif _score_present(hs) and _score_present(aws):
+            status = "final"
+        else:
+            status = "scheduled"
         rows.append({
             "date": today,
             "home_team": home,
             "away_team": away,
             "gender": "men",
             "division": "D-I",
-            "status": "final" if final else "scheduled",
+            "status": status,
             "neutral": False,
             "neutral_verified": False,
             "home_venue_verified": False,
@@ -80,18 +96,29 @@ def collect_today(season: int, today: str) -> dict:
     teams = fetch_parquet(f"team_ids/parquet/ncaa_mbb_team_ids_{season}.parquet")
     schedule = fetch_parquet(f"schedule/parquet/ncaa_mbb_schedule_{season}.parquet")
     rows = build_today_rows(schedule, teams, today)
+    date_col, _, _ = _schema_columns(schedule)
+    source_rows = schedule[schedule[date_col].astype(str).str[:10] == today]
+    crosswalk_names = {str(x).strip().casefold() for x in teams["team"]}
+    unmatched = []
+    for raw in source_rows.to_dict(orient="records"):
+        for field in ("home", "home_team", "home_team_name", "away", "away_team", "away_team_name"):
+            value = str(raw.get(field, "")).strip()
+            if value and value.casefold() not in crosswalk_names and value not in set(teams["id"].astype(str)):
+                unmatched.append(value)
     return {
         "source": "sportsdataverse_ncaa_mbb_schedule",
         "season": season,
         "date": today,
         "rows": rows,
-        "source_rows_for_date": int((schedule[date_col].astype(str).str[:10] == today).sum()),
+        "source_rows_for_date": len(source_rows),
+        "unmatched_team_values": sorted(set(unmatched)),
+        "unmatched_team_value_count": len(set(unmatched)),
         "schedule_columns": list(schedule.columns),
         "d1_games_found": len(rows),
         "limitations": [
             "This is a once-daily public data snapshot, not a live scoreboard.",
             "The documented NCAA schedule table has no tip time, venue, or neutral-site field.",
-            "Scores present in this snapshot are treated as final; in-progress status is not available.",
+            "Live/final/canceled states are used only when explicitly present in the source; score-only rows without a status are treated as final.",
             "Games omitted by the upstream schedule snapshot cannot be recovered by this adapter.",
         ],
     }
