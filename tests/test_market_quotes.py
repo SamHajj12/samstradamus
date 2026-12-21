@@ -53,6 +53,16 @@ class MarketQuoteTests(unittest.TestCase):
     def test_missing_market_returns_none(self):
         self.assertIsNone(choose_quote([], "total", now=NOW))
 
+    def test_rejects_nonfinite_line_and_fractional_odds(self):
+        with self.assertRaises(ValueError):
+            validate_quote(quote("draftkings", line=float("nan")))
+        with self.assertRaises(ValueError):
+            validate_quote(quote("draftkings", odds=-110.5))
+
+    def test_rejects_empty_event_id(self):
+        with self.assertRaises(ValueError):
+            validate_quote(quote("draftkings", event_id=" "))
+
     def test_rejects_timezone_free_timestamp(self):
         with self.assertRaises(ValueError):
             validate_quote(quote("draftkings", "2026-12-21T15:59:00"))
