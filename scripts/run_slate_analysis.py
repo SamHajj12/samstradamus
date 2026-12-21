@@ -13,8 +13,15 @@ import argparse
 import json
 from datetime import datetime
 from pathlib import Path
+import sys
 from typing import Any
 from zoneinfo import ZoneInfo
+
+# Support direct execution from the repository root in CI and locally.
+ROOT = Path(__file__).resolve().parents[1]
+MODELS_DIR = ROOT / "models"
+if str(MODELS_DIR) not in sys.path:
+    sys.path.insert(0, str(MODELS_DIR))
 
 from game_projection import project_game
 from schedule_reconcile import reconcile_schedules
