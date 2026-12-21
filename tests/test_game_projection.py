@@ -18,7 +18,7 @@ RATINGS = {
          "recent5_off": 90, "recent5_def": 100},
     ],
 }
-GAME = {"home_team": "Home", "away_team": "Away", "neutral": False}
+GAME = {"home_team": "Home", "away_team": "Away", "neutral": False, "home_venue_verified": True}
 
 
 class ProjectionTests(unittest.TestCase):
@@ -28,6 +28,10 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(result["season_weight"], .8)
         self.assertEqual(result["recent_weight"], .2)
         self.assertEqual(result["home_advantage_applied_per_100"], 4.0)
+
+    def test_unverified_venue_does_not_apply_home_advantage(self):
+        result = project_game(dict(GAME, home_venue_verified=False), RATINGS)
+        self.assertEqual(result["home_advantage_applied_per_100"], 0.0)
 
     def test_neutral_site_removes_home_advantage(self):
         result = project_game(dict(GAME, neutral=True), RATINGS)
