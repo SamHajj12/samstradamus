@@ -39,6 +39,19 @@ class SlateAnalysisTests(unittest.TestCase):
         self.assertEqual(report["projected_games"], 0)
         self.assertEqual(len(report["unprojected_games"]), 1)
 
+    def test_stale_ratings_are_flagged(self):
+        old = dict(RATINGS, data_as_of="2026-12-10")
+        report = analyze_slate({"A": [ROW]}, old, now=NOW)
+        self.assertEqual(report["ratings_age_days"], 11)
+        self.assertIn("stale-input", report["ratings_freshness_warning"])
+
+    def test_missing_ratings_date_is_not_assumed_fresh(self):
+        missing = dict(RATINGS)
+        missing.pop("data_as_of")
+        report = analyze_slate({"A": [ROW]}, missing, now=NOW)
+        self.assertIsNone(report["ratings_age_days"])
+        self.assertIn("cannot be verified", report["ratings_freshness_warning"])
+
     def test_model_and_coverage_warnings_present(self):
         report = analyze_slate({"A": [ROW]}, RATINGS, now=NOW)
         self.assertIn("not calibrated", report["model_warning"])
