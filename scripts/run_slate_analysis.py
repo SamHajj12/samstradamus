@@ -26,7 +26,25 @@ def analyze_slate(
     *,
     now: datetime | None = None,
 ) -> dict[str, Any]:
-    reconciled = reconcile_schedules(source_rows, now=now)
+    current = now or datetime.now(ZoneInfo("America/New_York"))
+    reconciled = reconcile_schedules(source_rows, now=current)
+    ratings_as_of = ratings.get("data_as_of")
+    ratings_age_days = None
+    ratings_freshness_warning = None
+    if not ratings_as_of:
+        ratings_freshness_warning = "Ratings data_as_of is missing; rating freshness cannot be verified."
+    else:
+        try:
+            ratings_date = datetime.fromisoformat(str(ratings_as_of)[:10]).date()
+            ratings_age_days = (current.date() - ratings_date).days
+            if ratings_age_days < 0:
+                ratings_freshness_warning = "Ratings data_as_of is in the future; verify the ratings artifact."
+            elif ratings_age_days > 3:
+                ratings_freshness_warning = (
+                    f"Ratings are {ratings_age_days} days old; projections are stale-input estimates."
+                )
+        except ValueError:
+            ratings_freshness_warning = "Ratings data_as_of is invalid; rating freshness cannot be verified."
     projected = []
     unprojected = []
     for game in reconciled["eligible_games"]:
@@ -44,7 +62,9 @@ def analyze_slate(
     return {
         "schema_version": 1,
         "date": reconciled["date"],
-        "ratings_data_as_of": ratings.get("data_as_of"),
+        "ratings_data_as_of": ratings_as_of,
+        "ratings_age_days": ratings_age_days,
+        "ratings_freshness_warning": ratings_freshness_warning,
         "source_counts": reconciled["source_counts"],
         "schedule_observations": reconciled["observations"],
         "unique_games": reconciled["unique_games"],
