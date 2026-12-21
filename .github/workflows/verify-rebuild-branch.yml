@@ -1,0 +1,49 @@
+name: Verify Samstradamus rebuild branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit to verify
+        required: true
+        default: rebuild/deterministic-market-quotes
+        type: string
+      slate_date:
+        description: Eastern calendar date (YYYY-MM-DD); blank means today
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out requested revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install numpy pandas pyarrow requests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Run current-day schedule adapter
+        env:
+          SLATE_DATE: ${{ inputs.slate_date }}
+        run: |
+          if [ -n "$SLATE_DATE" ]; then
+            python scripts/fetch_ncaa_schedule.py --date "$SLATE_DATE"
+          else
+            python scripts/fetch_ncaa_schedule.py
+          fi
+      - name: Upload schedule diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: rebuild-verification-report
+          path: data/todays-schedule.json
+          retention-days: 14
