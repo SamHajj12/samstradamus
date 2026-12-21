@@ -42,8 +42,6 @@ def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) ->
     away_col = next((key for key in ("away", "away_team", "away_team_name") if key in schedule.columns), None)
     if not all((date_col, home_col, away_col)):
         raise ValueError(f"schedule schema missing date/home/away fields; actual columns: {list(schedule.columns)}")
-    if not required_teams.issubset(teams.columns):
-        raise ValueError(f"team crosswalk missing columns: {sorted(required_teams - set(teams.columns))}")
     crosswalk = teams.drop_duplicates("id")
     d1_names = {str(x).strip().casefold(): str(x).strip() for x in crosswalk["team"]}
     rows = []
