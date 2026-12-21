@@ -8,6 +8,7 @@ from market_value import price_value, rank_candidates
 
 def candidate(market, name, prob_win, prob_loss, ev_odds=-110):
     return {
+        "event_id": "game-1",
         "market": market,
         "name": name,
         "prob_win": prob_win,
