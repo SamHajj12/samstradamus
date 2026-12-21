@@ -174,12 +174,19 @@ def fetch_release_parquet(url: str) -> pd.DataFrame:
 
 def build_espn_ncaa_bridge(teams: pd.DataFrame, aliases: pd.DataFrame) -> dict[str, str]:
     """Map ESPN team IDs to current NCAA school IDs, never conflating ID spaces."""
-    required = {"team_id", "source", "source_id", "id_kind"}
+    required = {"league", "team_id", "team_id_source", "source", "source_id", "id_kind"}
     if not required.issubset(aliases.columns):
         raise ValueError(f"NCAA alias bridge missing columns: {sorted(required - set(aliases.columns))}")
     ncaa_ids = set(teams["id"].astype(str).str.strip())
-    rows = aliases[(aliases["source"].astype(str).str.casefold() == "ncaa")
-                   & (aliases["id_kind"].astype(str).str.casefold() == "school")]
+    # The release asset contains both men's college basketball and NBA rows.
+    # ESPN IDs overlap across leagues, so failing to scope to MBB can silently
+    # overwrite valid NCAA mappings with unrelated NBA school IDs.
+    rows = aliases[
+        (aliases["league"].astype(str).str.casefold() == "mbb")
+        & (aliases["team_id_source"].astype(str).str.casefold() == "espn")
+        & (aliases["source"].astype(str).str.casefold() == "ncaa")
+        & (aliases["id_kind"].astype(str).str.casefold() == "school")
+    ]
     bridge = {}
     for row in rows.to_dict(orient="records"):
         espn_id, ncaa_id = str(row["team_id"]).strip(), str(row["source_id"]).strip()
