@@ -6,6 +6,7 @@ permitted collector must supply timestamped quotes in the documented schema.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from typing import Any
 
 BOOK_PRIORITY = {
@@ -32,6 +33,8 @@ def validate_quote(quote: dict[str, Any]) -> dict[str, Any]:
     missing = [key for key in required if quote.get(key) is None]
     if missing:
         raise ValueError(f"quote missing required fields: {', '.join(missing)}")
+    if not str(quote["event_id"]).strip():
+        raise ValueError("event_id must be nonempty")
     market = str(quote["market"]).strip().lower()
     book = str(quote["book"]).strip().lower()
     if market not in {"spread", "total"}:
@@ -40,9 +43,14 @@ def validate_quote(quote: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"unsupported book: {book}")
     try:
         line = float(quote["line"])
-        odds = int(quote["odds"])
+        odds_value = float(quote["odds"])
+        if not odds_value.is_integer():
+            raise ValueError("odds must be an integer American price")
+        odds = int(odds_value)
     except (TypeError, ValueError) as exc:
         raise ValueError("line must be numeric and odds must be American odds") from exc
+    if not math.isfinite(line):
+        raise ValueError("line must be finite")
     if odds == 0 or not -10000 <= odds <= 10000:
         raise ValueError("odds must be valid nonzero American odds")
     if market == "total" and line <= 0:
