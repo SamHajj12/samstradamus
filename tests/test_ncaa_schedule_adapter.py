@@ -48,10 +48,12 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
 
     def test_collect_today_reports_source_rows_without_scope_error(self):
         original = fetch_ncaa_schedule.fetch_parquet
+        original_espn = fetch_ncaa_schedule.fetch_espn_today
         try:
             fetch_ncaa_schedule.fetch_parquet = lambda path: (
                 self.teams if path.startswith("team_ids/") else self.schedule
             )
+            fetch_ncaa_schedule.fetch_espn_today = lambda teams, today: ([], {"espn_events_returned": 0, "espn_d1_games_matched": 0})
             result = fetch_ncaa_schedule.collect_today(2027, "2026-12-21")
             self.assertEqual(result["source_rows_for_date"], 3)
             self.assertIn("schedule_columns", result)
@@ -63,6 +65,7 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
             self.assertEqual(result["coverage_status"], "source_rows_present")
         finally:
             fetch_ncaa_schedule.fetch_parquet = original
+            fetch_ncaa_schedule.fetch_espn_today = original_espn
 
     def test_month_day_year_dates_are_normalized_for_filtering(self):
         schedule = self.schedule.copy()
@@ -72,16 +75,19 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
 
     def test_requested_date_outside_feed_range_is_explained(self):
         original = fetch_ncaa_schedule.fetch_parquet
+        original_espn = fetch_ncaa_schedule.fetch_espn_today
         try:
             fetch_ncaa_schedule.fetch_parquet = lambda path: (
                 self.teams if path.startswith("team_ids/") else self.schedule
             )
+            fetch_ncaa_schedule.fetch_espn_today = lambda teams, today: ([], {"espn_events_returned": 0, "espn_d1_games_matched": 0})
             result = fetch_ncaa_schedule.collect_today(2027, "2026-12-22")
             self.assertEqual(result["source_rows_for_date"], 0)
             self.assertFalse(result["requested_date_in_range"])
             self.assertEqual(result["coverage_status"], "requested_date_outside_schedule_range")
         finally:
             fetch_ncaa_schedule.fetch_parquet = original
+            fetch_ncaa_schedule.fetch_espn_today = original_espn
 
     def test_required_schema_is_enforced(self):
         with self.assertRaises(ValueError):
