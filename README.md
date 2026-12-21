@@ -18,8 +18,8 @@ The rebuild branch adds a staged pipeline for schedule reconciliation, game proj
 
 - [Schedule reconciliation and projection](./SCHEDULE_AND_PROJECTION.md) describes the current schedule normalization and baseline projection rules.
 - [Market quote contract](./MARKET_QUOTES.md) defines required quote fields, freshness limits, and book priority. It validates supplied quotes; it does **not** scrape sportsbooks or provide live prices.
-- models/market_value.py evaluates a candidate only against a matching, priced quote and ranks spread and total candidates independently. It does not manufacture a probability from a score projection.
-- models/backtest_metrics.py reports metrics only for archived pregame predictions explicitly marked as captured before tip. It does not create historical predictions or establish profitability.
+- [`models/market_value.py`](./models/market_value.py) evaluates a candidate only against a matching, priced quote and ranks spread and total candidates independently. It does not manufacture a probability from a score projection.
+- [`models/backtest_metrics.py`](./models/backtest_metrics.py) reports metrics only for archived pregame predictions explicitly marked as captured before tip. It does not create historical predictions or establish profitability.
 
 ### Current operational boundary
 
