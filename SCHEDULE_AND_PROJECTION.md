@@ -81,3 +81,14 @@ coverage gaps. ESPN's endpoint is undocumented and may change; a successful
 HTTP request is not by itself proof of full national coverage. Monitor the
 returned event count, D-I matches, and team coverage before using the slate
 for projections or picks.
+
+## ESPN / NCAA identifier bridge
+
+ESPN scoreboard team IDs are not stats.ncaa.org team IDs. The current adapter
+uses SportsDataverse's `mbb_team_aliases.parquet` NCAA school-ID bridge to map
+ESPN IDs onto the season-specific NCAA D-I team crosswalk. It filters aliases
+to the NCAA source and school-ID rows, then requires the NCAA ID to exist in
+the season's D-I team list. Exact-name matching remains only as a fallback
+when no bridge entry exists. The live adapter must still be verified against
+actual scoreboard events; a successful request with zero matched games is a
+coverage failure, not an empty slate confirmation.
