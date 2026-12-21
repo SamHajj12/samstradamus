@@ -56,6 +56,24 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
             self.assertEqual(result["source_rows_for_date"], 3)
             self.assertIn("schedule_columns", result)
             self.assertIn("unmatched_team_values", result)
+            self.assertEqual(result["schedule_total_rows"], 4)
+            self.assertEqual(result["schedule_date_min"], "2026-12-20")
+            self.assertEqual(result["schedule_date_max"], "2026-12-21")
+            self.assertTrue(result["requested_date_in_range"])
+            self.assertEqual(result["coverage_status"], "source_rows_present")
+        finally:
+            fetch_ncaa_schedule.fetch_parquet = original
+
+    def test_requested_date_outside_feed_range_is_explained(self):
+        original = fetch_ncaa_schedule.fetch_parquet
+        try:
+            fetch_ncaa_schedule.fetch_parquet = lambda path: (
+                self.teams if path.startswith("team_ids/") else self.schedule
+            )
+            result = fetch_ncaa_schedule.collect_today(2027, "2026-12-22")
+            self.assertEqual(result["source_rows_for_date"], 0)
+            self.assertFalse(result["requested_date_in_range"])
+            self.assertEqual(result["coverage_status"], "requested_date_outside_schedule_range")
         finally:
             fetch_ncaa_schedule.fetch_parquet = original
 
