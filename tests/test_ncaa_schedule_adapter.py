@@ -62,7 +62,7 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
             self.assertEqual(result["schedule_date_min"], "2026-12-20")
             self.assertEqual(result["schedule_date_max"], "2026-12-21")
             self.assertTrue(result["requested_date_in_range"])
-            self.assertEqual(result["coverage_status"], "source_rows_present")
+            self.assertEqual(result["coverage_status"], "archive_rows_only")
         finally:
             fetch_ncaa_schedule.fetch_parquet = original
             fetch_ncaa_schedule.fetch_espn_today = original_espn
