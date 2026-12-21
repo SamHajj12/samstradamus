@@ -172,26 +172,43 @@ def fetch_release_parquet(url: str) -> pd.DataFrame:
     return pd.read_parquet(io.BytesIO(response.content), engine="pyarrow")
 
 
-def build_espn_ncaa_bridge(teams: pd.DataFrame, aliases: pd.DataFrame) -> dict[str, str]:
-    """Map ESPN team IDs to current NCAA school IDs, never conflating ID spaces."""
+def build_espn_ncaa_bridge(
+    teams: pd.DataFrame, aliases: pd.DataFrame, season: int | None = None
+) -> dict[str, str]:
+    """Map ESPN team IDs to NCAA school IDs for the requested ending season."""
     required = {"league", "team_id", "team_id_source", "source", "source_id", "id_kind"}
     if not required.issubset(aliases.columns):
         raise ValueError(f"NCAA alias bridge missing columns: {sorted(required - set(aliases.columns))}")
     ncaa_ids = set(teams["id"].astype(str).str.strip())
-    # The release asset contains both men's college basketball and NBA rows.
-    # ESPN IDs overlap across leagues, so failing to scope to MBB can silently
-    # overwrite valid NCAA mappings with unrelated NBA school IDs.
     rows = aliases[
         (aliases["league"].astype(str).str.casefold() == "mbb")
         & (aliases["team_id_source"].astype(str).str.casefold() == "espn")
         & (aliases["source"].astype(str).str.casefold() == "ncaa")
         & (aliases["id_kind"].astype(str).str.casefold() == "school")
-    ]
-    bridge = {}
+    ].copy()
+    # Alias rows are season-valid. Historical IDs for a school can change;
+    # do not let an arbitrary last row overwrite the current-season mapping.
+    if season is not None:
+        if "valid_from" in rows.columns:
+            starts = pd.to_numeric(rows["valid_from"], errors="coerce")
+            rows = rows[starts.isna() | (starts <= season)]
+        if "valid_to" in rows.columns:
+            ends = pd.to_numeric(rows["valid_to"], errors="coerce")
+            rows = rows[ends.isna() | (ends >= season)]
+    bridge: dict[str, str] = {}
+    conflicts: set[str] = set()
     for row in rows.to_dict(orient="records"):
-        espn_id, ncaa_id = str(row["team_id"]).strip(), str(row["source_id"]).strip()
-        if espn_id and ncaa_id in ncaa_ids:
-            bridge[espn_id] = ncaa_id
+        espn_id = str(row.get("team_id", "")).strip()
+        raw_id = row.get("source_id")
+        ncaa_id = "" if pd.isna(raw_id) else str(raw_id).strip()
+        if not espn_id or ncaa_id not in ncaa_ids:
+            continue
+        if espn_id in bridge and bridge[espn_id] != ncaa_id:
+            conflicts.add(espn_id)
+            continue
+        bridge[espn_id] = ncaa_id
+    for espn_id in conflicts:
+        bridge.pop(espn_id, None)
     return bridge
 
 
@@ -204,12 +221,14 @@ def fetch_espn_today(teams: pd.DataFrame, today: str,
     )
     response.raise_for_status()
     payload = response.json()
-    bridge = build_espn_ncaa_bridge(teams, aliases) if aliases is not None else {}
+    season = int(today[:4]) + (int(today[5:7]) >= 7)
+    bridge = build_espn_ncaa_bridge(teams, aliases, season) if aliases is not None else {}
     rows = parse_espn_scoreboard(payload, teams, today, bridge)
     return rows, {
         "espn_events_returned": len(payload.get("events", [])),
         "espn_d1_games_matched": len(rows),
         "espn_id_bridge_rows": len(bridge),
+        "espn_alias_rows_loaded": len(aliases) if aliases is not None else 0,
         "espn_source": ESPN_SCOREBOARD,
     }
 
@@ -302,7 +321,7 @@ def main() -> None:
     result = collect_today(args.season, args.date)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    keys = ("source", "date", "coverage_status", "espn_events_returned", "espn_d1_games_matched",
+    keys = ("source", "date", "coverage_status", "espn_events_returned", "espn_alias_rows_loaded", "espn_id_bridge_rows", "espn_d1_games_matched",
             "archive_d1_games_found", "d1_games_found", "espn_error", "limitations")
     print(json.dumps({k: result.get(k) for k in keys}, indent=2))
 
