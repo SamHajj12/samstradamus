@@ -67,3 +67,17 @@ total and margin mean absolute error, plus Brier score and log loss when
 home-win probabilities exist. It does not generate historical predictions or
 claim profitability. Meaningful validation still requires chronological,
 out-of-sample predictions and a comparison with market baselines.
+
+
+## Current-day scoreboard source
+
+The daily adapter now queries ESPN's public men's college basketball scoreboard
+for the requested Eastern calendar date (groups=50, limit=500), then filters
+events to teams matched against the SportsDataverse D-I crosswalk. ESPN events
+are preferred for current-day status and venue; SportsDataverse archive rows
+fill gaps. Matchups are deduplicated, and the report distinguishes
+`current_scoreboard_rows_present`, `archive_rows_only`, and source failure or
+coverage gaps. ESPN's endpoint is undocumented and may change; a successful
+HTTP request is not by itself proof of full national coverage. Monitor the
+returned event count, D-I matches, and team coverage before using the slate
+for projections or picks.
