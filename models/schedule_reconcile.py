@@ -5,7 +5,8 @@ gender/division or silently resolves conflicting tip times and venues.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import re
 from typing import Any
 
@@ -68,7 +69,7 @@ def reconcile_schedules(
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None:
         raise ValueError("now must include a timezone")
-    today = current.astimezone(timezone.utc).date().isoformat()
+    today = current.astimezone(ZoneInfo("America/New_York")).date().isoformat()
     observations: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     excluded: list[dict[str, str]] = []
     source_counts = {}
