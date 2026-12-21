@@ -37,6 +37,23 @@ class BacktestMetricsTests(unittest.TestCase):
         result = evaluate_predictions([row])
         self.assertIsNone(result["metrics"]["home_win_brier_score"])
 
+    def test_invalid_probability_does_not_break_score_metrics(self):
+        row = {"captured_before_tip": True,
+               "predicted_home_points": 70, "predicted_away_points": 65,
+               "actual_home_points": 71, "actual_away_points": 64,
+               "home_win_probability": "not-a-number"}
+        result = evaluate_predictions([row])
+        self.assertEqual(result["games_scored"], 1)
+        self.assertEqual(result["metrics"]["games_with_win_probabilities"], 0)
+        self.assertEqual(result["excluded"][0]["reason"], "non-numeric home win probability")
+
+    def test_pregame_flag_must_be_boolean_true(self):
+        row = {"captured_before_tip": "false",
+               "predicted_home_points": 70, "predicted_away_points": 65,
+               "actual_home_points": 71, "actual_away_points": 64}
+        result = evaluate_predictions([row])
+        self.assertEqual(result["games_scored"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
