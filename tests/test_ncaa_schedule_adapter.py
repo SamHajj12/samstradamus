@@ -103,10 +103,12 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
 
     def test_espn_ids_bridge_to_ncaa_school_ids(self):
         aliases = pd.DataFrame([
-            {"team_id": "150", "source": "ncaa", "source_id": "1", "id_kind": "school"},
-            {"team_id": "153", "source": "ncaa", "source_id": "2", "id_kind": "school"},
-            {"team_id": "999", "source": "ncaa", "source_id": "999", "id_kind": "school"},
-            {"team_id": "1", "source": "fox", "source_id": "1", "id_kind": "team"},
+            {"league": "mbb", "team_id": "150", "team_id_source": "espn", "source": "ncaa", "source_id": "1", "id_kind": "school"},
+            {"league": "mbb", "team_id": "153", "team_id_source": "espn", "source": "ncaa", "source_id": "2", "id_kind": "school"},
+            {"league": "mbb", "team_id": "999", "team_id_source": "espn", "source": "ncaa", "source_id": "999", "id_kind": "school"},
+            {"league": "mbb", "team_id": "1", "team_id_source": "espn", "source": "fox", "source_id": "1", "id_kind": "team"},
+            # Same ESPN ID, but an NBA row must never overwrite the MBB mapping.
+            {"league": "nba", "team_id": "150", "team_id_source": "espn", "source": "ncaa", "source_id": "999", "id_kind": "school"},
         ])
         bridge = fetch_ncaa_schedule.build_espn_ncaa_bridge(self.teams, aliases)
         self.assertEqual(bridge, {"150": "1", "153": "2"})
