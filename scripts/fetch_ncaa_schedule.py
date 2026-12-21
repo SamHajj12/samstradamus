@@ -173,43 +173,29 @@ def fetch_release_parquet(url: str) -> pd.DataFrame:
 
 
 def build_espn_ncaa_bridge(
-    teams: pd.DataFrame, aliases: pd.DataFrame, season: int | None = None
+    teams: pd.DataFrame, crosswalk: pd.DataFrame, season: int | None = None
 ) -> dict[str, str]:
-    """Map ESPN team IDs to NCAA school IDs for the requested ending season."""
-    required = {"league", "team_id", "team_id_source", "source", "source_id", "id_kind"}
-    if not required.issubset(aliases.columns):
-        raise ValueError(f"NCAA alias bridge missing columns: {sorted(required - set(aliases.columns))}")
+    """Map season-specific stats.ncaa.org team IDs to persistent ESPN team IDs."""
+    required = {"season", "ncaa_team_id", "espn_team_id"}
+    if not required.issubset(crosswalk.columns):
+        raise ValueError(f"NCAA/ESPN crosswalk missing columns: {sorted(required - set(crosswalk.columns))}")
     ncaa_ids = set(teams["id"].astype(str).str.strip())
-    rows = aliases[
-        (aliases["league"].astype(str).str.casefold() == "mbb")
-        & (aliases["team_id_source"].astype(str).str.casefold() == "espn")
-        & (aliases["source"].astype(str).str.casefold() == "ncaa")
-        & (aliases["id_kind"].astype(str).str.casefold() == "school")
-    ].copy()
-    # Alias rows are season-valid. Historical IDs for a school can change;
-    # do not let an arbitrary last row overwrite the current-season mapping.
+    rows = crosswalk.copy()
     if season is not None:
-        if "valid_from" in rows.columns:
-            starts = pd.to_numeric(rows["valid_from"], errors="coerce")
-            rows = rows[starts.isna() | (starts <= season)]
-        if "valid_to" in rows.columns:
-            ends = pd.to_numeric(rows["valid_to"], errors="coerce")
-            rows = rows[ends.isna() | (ends >= season)]
-    bridge: dict[str, str] = {}
-    conflicts: set[str] = set()
-    for row in rows.to_dict(orient="records"):
-        espn_id = str(row.get("team_id", "")).strip()
-        raw_id = row.get("source_id")
-        ncaa_id = "" if pd.isna(raw_id) else str(raw_id).strip()
-        if not espn_id or ncaa_id not in ncaa_ids:
-            continue
-        if espn_id in bridge and bridge[espn_id] != ncaa_id:
-            conflicts.add(espn_id)
-            continue
-        bridge[espn_id] = ncaa_id
-    for espn_id in conflicts:
-        bridge.pop(espn_id, None)
-    return bridge
+        season_label = f"{season - 1}-{str(season)[-2:]}"
+        rows = rows[rows["season"].astype(str).str.strip() == season_label]
+    rows["ncaa_team_id"] = rows["ncaa_team_id"].astype(str).str.strip()
+    rows["espn_team_id"] = rows["espn_team_id"].astype(str).str.strip()
+    rows = rows[
+        rows["ncaa_team_id"].isin(ncaa_ids)
+        & rows["espn_team_id"].ne("")
+        & rows["espn_team_id"].str.casefold().ne("nan")
+    ]
+    # A season-specific NCAA team ID must resolve to exactly one ESPN ID.
+    counts = rows.groupby("ncaa_team_id")["espn_team_id"].nunique()
+    ambiguous = set(counts[counts > 1].index)
+    rows = rows[~rows["ncaa_team_id"].isin(ambiguous)].drop_duplicates("ncaa_team_id")
+    return dict(zip(rows["ncaa_team_id"], rows["espn_team_id"]))
 
 
 def fetch_espn_today(teams: pd.DataFrame, today: str,
@@ -222,13 +208,13 @@ def fetch_espn_today(teams: pd.DataFrame, today: str,
     response.raise_for_status()
     payload = response.json()
     season = int(today[:4]) + (int(today[5:7]) >= 7)
-    bridge = build_espn_ncaa_bridge(teams, aliases, season) if aliases is not None else {}
+    bridge = build_espn_ncaa_bridge(teams, crosswalk, season) if crosswalk is not None else {}
     rows = parse_espn_scoreboard(payload, teams, today, bridge)
     return rows, {
         "espn_events_returned": len(payload.get("events", [])),
         "espn_d1_games_matched": len(rows),
         "espn_id_bridge_rows": len(bridge),
-        "espn_alias_rows_loaded": len(aliases) if aliases is not None else 0,
+        "espn_crosswalk_rows_loaded": len(crosswalk) if crosswalk is not None else 0,
         "espn_source": ESPN_SCOREBOARD,
     }
 
@@ -247,21 +233,21 @@ def collect_today(season: int, today: str) -> dict:
     schedule = fetch_parquet(f"schedule/parquet/ncaa_mbb_schedule_{season}.parquet")
     # Alias asset bridges ESPN team IDs to stats.ncaa.org school IDs. Filtered
     # against the season's NCAA team list, it preserves the D-I population.
-    alias_url = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_team_aliases.parquet"
+    crosswalk_url = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_crosswalk/ncaa_espn_team_crosswalk.parquet"
     try:
-        aliases = fetch_release_parquet(alias_url)
+        crosswalk = fetch_release_parquet(crosswalk_url)
     except Exception:
-        aliases = None
+        crosswalk = None
     date_col, _, _ = _schema_columns(schedule)
     schedule_dates = _normalized_dates(schedule[date_col])
     valid_dates = sorted(value for value in schedule_dates.unique().tolist() if value)
     source_rows = schedule[schedule_dates == today]
     date_min, date_max = (valid_dates[0], valid_dates[-1]) if valid_dates else (None, None)
     try:
-        espn_rows, espn_diagnostics = fetch_espn_today(teams, today, aliases)
+        espn_rows, espn_diagnostics = fetch_espn_today(teams, today, crosswalk)
         espn_error = None
     except Exception as exc:
-        espn_rows, espn_diagnostics = [], {"espn_events_returned": None, "espn_d1_games_matched": 0, "espn_id_bridge_rows": 0}
+        espn_rows, espn_diagnostics = [], {"espn_events_returned": None, "espn_d1_games_matched": 0, "espn_id_bridge_rows": 0, "espn_crosswalk_rows_loaded": 0}
         espn_error = f"{type(exc).__name__}: {exc}"
     archive_rows = build_today_rows(schedule, teams, today)
     # ESPN is preferred for current-day status/venue; archive fills gaps. Deduplicate by matchup.
@@ -321,7 +307,7 @@ def main() -> None:
     result = collect_today(args.season, args.date)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    keys = ("source", "date", "coverage_status", "espn_events_returned", "espn_alias_rows_loaded", "espn_id_bridge_rows", "espn_d1_games_matched",
+    keys = ("source", "date", "coverage_status", "espn_events_returned", "espn_crosswalk_rows_loaded", "espn_id_bridge_rows", "espn_d1_games_matched",
             "archive_d1_games_found", "d1_games_found", "espn_error", "limitations")
     print(json.dumps({k: result.get(k) for k in keys}, indent=2))
 
