@@ -39,6 +39,12 @@ def _normalized_dates(values: pd.Series) -> pd.Series:
     return parsed.dt.strftime("%Y-%m-%d").fillna("")
 
 
+def _normalized_dates(values: pd.Series) -> pd.Series:
+    """Normalize mixed ISO and month/day/year schedule dates to YYYY-MM-DD."""
+    parsed = pd.to_datetime(values, errors="coerce", format="mixed")
+    return parsed.dt.strftime("%Y-%m-%d").fillna("")
+
+
 def _schema_columns(schedule: pd.DataFrame) -> tuple[str, str, str]:
     date_col = next((key for key in ("game_date", "date", "start_date") if key in schedule.columns), None)
     home_col = next((key for key in ("home", "home_team", "home_team_name") if key in schedule.columns), None)
