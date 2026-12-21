@@ -34,7 +34,11 @@ def _score_present(value: object) -> bool:
 
 
 def _schema_columns(schedule: pd.DataFrame) -> tuple[str, str, str]:
-    date_col, home_col, away_col = _schema_columns(schedule)
+    date_col = next((key for key in ("game_date", "date", "start_date") if key in schedule.columns), None)
+    home_col = next((key for key in ("home", "home_team", "home_team_name") if key in schedule.columns), None)
+    away_col = next((key for key in ("away", "away_team", "away_team_name") if key in schedule.columns), None)
+    if not all((date_col, home_col, away_col)):
+        raise ValueError(f"schedule schema missing date/home/away fields; actual columns: {list(schedule.columns)}")
     return date_col, home_col, away_col
 
 
