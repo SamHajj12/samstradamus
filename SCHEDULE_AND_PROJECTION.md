@@ -47,3 +47,23 @@ proof of complete or live national coverage.
 Home-court adjustment is now applied only when `home_venue_verified` is true
 and the game is not neutral. If the venue cannot be verified, no home-court
 adjustment is applied.
+
+
+## Schedule diagnostics and status handling
+
+The NCAA adapter now accepts the feed's supported date/home/away column
+aliases, resolves home/away values by either crosswalk team name or ID, and
+records unmatched source team values. It uses explicit source status values
+when available (live/in-progress, final, canceled, postponed); if only both
+scores are present and no status is supplied, it treats the row as final.
+The adapter reports source rows for the requested date and the actual schedule
+column names to make upstream schema changes visible.
+
+## Backtest discipline
+
+`models/backtest_metrics.py` scores archived predictions only when they are
+explicitly marked as captured before tip and have final scores. It reports
+total and margin mean absolute error, plus Brier score and log loss when
+home-win probabilities exist. It does not generate historical predictions or
+claim profitability. Meaningful validation still requires chronological,
+out-of-sample predictions and a comparison with market baselines.
