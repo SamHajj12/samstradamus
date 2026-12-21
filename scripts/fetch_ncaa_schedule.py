@@ -246,12 +246,14 @@ def collect_today(season: int, today: str) -> dict:
         coverage_status = "current_scoreboard_rows_present"
     elif archive_rows:
         coverage_status = "archive_rows_only"
-    elif espn_error:
-        coverage_status = "scoreboard_unavailable_and_archive_empty"
     elif not valid_dates:
         coverage_status = "schedule_has_no_parseable_dates"
     elif not (date_min <= today <= date_max):
+        # The archive's known date range is definitive for this source; a
+        # simultaneous ESPN outage should not mask that diagnostic.
         coverage_status = "requested_date_outside_schedule_range"
+    elif espn_error:
+        coverage_status = "scoreboard_unavailable_and_archive_empty"
     else:
         coverage_status = "no_source_rows_on_requested_date"
     unmatched = []
