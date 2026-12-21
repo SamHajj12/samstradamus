@@ -105,9 +105,16 @@ def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) ->
     return rows
 
 
-def parse_espn_scoreboard(payload: dict, teams: pd.DataFrame, today: str) -> list[dict]:
-    """Parse ESPN scoreboard events and retain only crosswalk-matched D-I teams."""
+def parse_espn_scoreboard(payload: dict, teams: pd.DataFrame, today: str,
+                          espn_to_ncaa: dict[str, str] | None = None) -> list[dict]:
+    """Parse ESPN events using ESPN IDs bridged to NCAA school IDs.
+
+    The NCAA team_ids asset contains stats.ncaa.org IDs, not ESPN IDs. When the
+    SportsDataverse alias bridge is supplied, only ESPN IDs mapped through an
+    NCAA school ID in the current D-I team crosswalk are retained.
+    """
     d1_names, d1_ids = _team_lookup(teams)
+    espn_to_ncaa = espn_to_ncaa or {}
     rows = []
     for event in payload.get("events", []):
         competitions = event.get("competitions") or []
@@ -123,7 +130,11 @@ def parse_espn_scoreboard(payload: dict, teams: pd.DataFrame, today: str) -> lis
             team = item.get("team") or {}
             name = str(team.get("displayName") or team.get("name") or "").strip()
             team_id = str(team.get("id") or "").strip()
-            return d1_names.get(name.casefold(), d1_ids.get(team_id))
+            # ESPN IDs are not stats.ncaa.org IDs. Resolve through the published
+            # SportsDataverse alias bridge first; exact names remain a fallback
+            # for deterministic unit fixtures and crosswalk outages.
+            ncaa_id = espn_to_ncaa.get(team_id)
+            return d1_ids.get(ncaa_id) if ncaa_id else d1_names.get(name.casefold())
         home, away = resolve(home_item), resolve(away_item)
         if not home or not away:
             continue
@@ -152,7 +163,33 @@ def parse_espn_scoreboard(payload: dict, teams: pd.DataFrame, today: str) -> lis
     return rows
 
 
-def fetch_espn_today(teams: pd.DataFrame, today: str) -> tuple[list[dict], dict]:
+def fetch_release_parquet(url: str) -> pd.DataFrame:
+    response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=60)
+    response.raise_for_status()
+    if not response.content:
+        raise RuntimeError(f"Empty crosswalk response: {url}")
+    import io
+    return pd.read_parquet(io.BytesIO(response.content), engine="pyarrow")
+
+
+def build_espn_ncaa_bridge(teams: pd.DataFrame, aliases: pd.DataFrame) -> dict[str, str]:
+    """Map ESPN team IDs to current NCAA school IDs, never conflating ID spaces."""
+    required = {"team_id", "source", "source_id", "id_kind"}
+    if not required.issubset(aliases.columns):
+        raise ValueError(f"NCAA alias bridge missing columns: {sorted(required - set(aliases.columns))}")
+    ncaa_ids = set(teams["id"].astype(str).str.strip())
+    rows = aliases[(aliases["source"].astype(str).str.casefold() == "ncaa")
+                   & (aliases["id_kind"].astype(str).str.casefold() == "school")]
+    bridge = {}
+    for row in rows.to_dict(orient="records"):
+        espn_id, ncaa_id = str(row["team_id"]).strip(), str(row["source_id"]).strip()
+        if espn_id and ncaa_id in ncaa_ids:
+            bridge[espn_id] = ncaa_id
+    return bridge
+
+
+def fetch_espn_today(teams: pd.DataFrame, today: str,
+                     aliases: pd.DataFrame | None = None) -> tuple[list[dict], dict]:
     response = requests.get(
         ESPN_SCOREBOARD,
         params={"dates": today.replace("-", ""), "groups": 50, "limit": 500},
@@ -160,10 +197,12 @@ def fetch_espn_today(teams: pd.DataFrame, today: str) -> tuple[list[dict], dict]
     )
     response.raise_for_status()
     payload = response.json()
-    rows = parse_espn_scoreboard(payload, teams, today)
+    bridge = build_espn_ncaa_bridge(teams, aliases) if aliases is not None else {}
+    rows = parse_espn_scoreboard(payload, teams, today, bridge)
     return rows, {
         "espn_events_returned": len(payload.get("events", [])),
         "espn_d1_games_matched": len(rows),
+        "espn_id_bridge_rows": len(bridge),
         "espn_source": ESPN_SCOREBOARD,
     }
 
@@ -180,16 +219,23 @@ def _schema_columns(schedule: pd.DataFrame) -> tuple[str, str, str]:
 def collect_today(season: int, today: str) -> dict:
     teams = fetch_parquet(f"team_ids/parquet/ncaa_mbb_team_ids_{season}.parquet")
     schedule = fetch_parquet(f"schedule/parquet/ncaa_mbb_schedule_{season}.parquet")
+    # Alias asset bridges ESPN team IDs to stats.ncaa.org school IDs. Filtered
+    # against the season's NCAA team list, it preserves the D-I population.
+    alias_url = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_team_aliases.parquet"
+    try:
+        aliases = fetch_release_parquet(alias_url)
+    except Exception:
+        aliases = None
     date_col, _, _ = _schema_columns(schedule)
     schedule_dates = _normalized_dates(schedule[date_col])
     valid_dates = sorted(value for value in schedule_dates.unique().tolist() if value)
     source_rows = schedule[schedule_dates == today]
     date_min, date_max = (valid_dates[0], valid_dates[-1]) if valid_dates else (None, None)
     try:
-        espn_rows, espn_diagnostics = fetch_espn_today(teams, today)
+        espn_rows, espn_diagnostics = fetch_espn_today(teams, today, aliases)
         espn_error = None
     except Exception as exc:
-        espn_rows, espn_diagnostics = [], {"espn_events_returned": None, "espn_d1_games_matched": 0}
+        espn_rows, espn_diagnostics = [], {"espn_events_returned": None, "espn_d1_games_matched": 0, "espn_id_bridge_rows": 0}
         espn_error = f"{type(exc).__name__}: {exc}"
     archive_rows = build_today_rows(schedule, teams, today)
     # ESPN is preferred for current-day status/venue; archive fills gaps. Deduplicate by matchup.
@@ -231,7 +277,7 @@ def collect_today(season: int, today: str) -> dict:
         "espn_error": espn_error,
         "limitations": [
             "ESPN's public scoreboard is an unofficial, undocumented endpoint and may change.",
-            "Only ESPN events whose team names/IDs match the SportsDataverse D-I crosswalk are included.",
+            "ESPN team IDs are bridged to stats.ncaa.org school IDs through SportsDataverse NCAA aliases; unmatched events are excluded.",
             "SportsDataverse remains a historical archive and may lag the current date.",
             "Tip time is the ESPN event timestamp; verify timezone/display before user-facing publication.",
         ],
