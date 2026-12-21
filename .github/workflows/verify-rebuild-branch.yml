@@ -41,9 +41,14 @@ jobs:
           else
             python scripts/fetch_ncaa_schedule.py
           fi
-      - name: Upload schedule diagnostics
+      - name: Build baseline projection diagnostics
+        run: python scripts/run_slate_analysis.py data/todays-schedule.json --output data/slate-analysis.json
+      - name: Upload schedule and projection diagnostics
         uses: actions/upload-artifact@v4
         with:
           name: rebuild-verification-report
-          path: data/todays-schedule.json
+          path: |
+            data/todays-schedule.json
+            data/slate-analysis.json
+          if-no-files-found: error
           retention-days: 14
