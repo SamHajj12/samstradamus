@@ -6,11 +6,14 @@ module does not manufacture probabilities from a point projection.
 from __future__ import annotations
 
 from typing import Any
+import math
 
 
 def price_value(prob_win: float, prob_loss: float, american_odds: int) -> dict[str, float]:
     if american_odds == 0:
         raise ValueError("American odds cannot be zero")
+    if not math.isfinite(prob_win) or not math.isfinite(prob_loss):
+        raise ValueError("probabilities must be finite")
     if not 0 <= prob_win <= 1 or not 0 <= prob_loss <= 1:
         raise ValueError("probabilities must be between 0 and 1")
     if prob_win + prob_loss > 1.000001:
@@ -47,7 +50,9 @@ def rank_candidates(
         if not isinstance(quote, dict) or not quote.get("book") or not quote.get("captured_at"):
             rejected.append({"candidate": candidate, "reason": "missing traceable priced quote"})
             continue
-        if quote.get("market") != market or quote.get("odds") is None or quote.get("line") is None:
+        if (quote.get("market") != market or quote.get("odds") is None
+                or quote.get("line") is None or not quote.get("event_id")
+                or str(quote.get("event_id")) != str(candidate.get("event_id", ""))):
             rejected.append({"candidate": candidate, "reason": "quote does not match candidate market"})
             continue
         try:
