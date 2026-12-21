@@ -88,5 +88,43 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
             build_today_rows(pd.DataFrame([{"home": "Duke"}]), self.teams, "2026-12-21")
 
 
+    def test_espn_scoreboard_parser_filters_to_d1_and_maps_status(self):
+        payload = {"events": [{
+            "id": "123", "date": "2026-12-21T23:00:00Z",
+            "competitions": [{
+                "neutralSite": True,
+                "venue": {"fullName": "Neutral Arena"},
+                "competitors": [
+                    {"homeAway": "home", "team": {"id": "1", "displayName": "Duke"}, "score": "35"},
+                    {"homeAway": "away", "team": {"id": "2", "displayName": "North Carolina"}, "score": "31"}
+                ],
+                "status": {"type": {"name": "STATUS_IN_PROGRESS", "description": "In Progress"}}
+            }]
+        }, {
+            "id": "124", "date": "2026-12-21T20:00:00Z",
+            "competitions": [{"competitors": [
+                {"homeAway": "home", "team": {"id": "999", "displayName": "Non-DI"}},
+                {"homeAway": "away", "team": {"id": "2", "displayName": "North Carolina"}}
+            ]}]
+        }]}
+        rows = fetch_ncaa_schedule.parse_espn_scoreboard(payload, self.teams, "2026-12-21")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["event_id"], "espn:123")
+        self.assertEqual(rows[0]["status"], "in_progress")
+        self.assertTrue(rows[0]["neutral_verified"])
+        self.assertTrue(rows[0]["home_venue_verified"])
+
+    def test_espn_date_filter_uses_eastern_calendar_date(self):
+        payload = {"events": [{
+            "id": "late", "date": "2026-12-22T02:00:00Z",
+            "competitions": [{"competitors": [
+                {"homeAway": "home", "team": {"id": "1", "displayName": "Duke"}},
+                {"homeAway": "away", "team": {"id": "2", "displayName": "North Carolina"}}
+            ]}]
+        }]}
+        rows = fetch_ncaa_schedule.parse_espn_scoreboard(payload, self.teams, "2026-12-21")
+        self.assertEqual(len(rows), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
