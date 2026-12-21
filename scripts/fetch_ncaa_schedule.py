@@ -195,7 +195,7 @@ def build_espn_ncaa_bridge(
     counts = rows.groupby("ncaa_team_id")["espn_team_id"].nunique()
     ambiguous = set(counts[counts > 1].index)
     rows = rows[~rows["ncaa_team_id"].isin(ambiguous)].drop_duplicates("ncaa_team_id")
-    return dict(zip(rows["ncaa_team_id"], rows["espn_team_id"]))
+    return dict(zip(rows["espn_team_id"], rows["ncaa_team_id"]))
 
 
 def fetch_espn_today(teams: pd.DataFrame, today: str,
