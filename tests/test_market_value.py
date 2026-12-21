@@ -12,7 +12,7 @@ def candidate(market, name, prob_win, prob_loss, ev_odds=-110):
         "name": name,
         "prob_win": prob_win,
         "prob_loss": prob_loss,
-        "quote": {"market": market, "book": "draftkings", "line": -3.5 if market == "spread" else 145.5,
+        "quote": {"event_id": "game-1", "market": market, "book": "draftkings", "line": -3.5 if market == "spread" else 145.5,
                   "odds": ev_odds, "captured_at": "2026-12-21T15:00:00Z"},
     }
 
@@ -46,6 +46,18 @@ class MarketValueTests(unittest.TestCase):
     def test_negative_ev_not_selected(self):
         result = rank_candidates([candidate("spread", "bad", .4, .6)])
         self.assertIsNone(result["top_spread"])
+
+    def test_quote_for_different_event_is_rejected(self):
+        item = candidate("spread", "wrong game", .6, .4)
+        item["event_id"] = "game-1"
+        item["quote"]["event_id"] = "game-2"
+        result = rank_candidates([item])
+        self.assertIsNone(result["top_spread"])
+        self.assertEqual(result["rejected"][0]["reason"], "quote does not match candidate market")
+
+    def test_nonfinite_probabilities_rejected(self):
+        with self.assertRaises(ValueError):
+            price_value(float("nan"), .4, -110)
 
     def test_bad_probabilities_rejected(self):
         with self.assertRaises(ValueError):
