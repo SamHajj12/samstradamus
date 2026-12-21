@@ -68,6 +68,7 @@ def choose_quote(
     *,
     now: datetime | None = None,
     max_age_minutes: int = 20,
+    event_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Choose freshest eligible quote, preferring DK then named alternatives.
 
@@ -90,7 +91,8 @@ def choose_quote(
         except (ValueError, TypeError):
             continue
         age = (current - quote["_captured_dt"]).total_seconds() / 60
-        if quote["market"] == market and 0 <= age <= max_age_minutes:
+        if (quote["market"] == market and 0 <= age <= max_age_minutes
+                and (event_id is None or quote["event_id"] == str(event_id))):
             valid.append(quote)
     if not valid:
         return None
