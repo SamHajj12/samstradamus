@@ -34,26 +34,31 @@ def _score_present(value: object) -> bool:
 
 
 def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) -> list[dict]:
-    required_schedule = {"game_date", "home", "away"}
     required_teams = {"id", "team"}
-    if not required_schedule.issubset(schedule.columns):
-        raise ValueError(f"schedule missing columns: {sorted(required_schedule - set(schedule.columns))}")
+    if not required_teams.issubset(teams.columns):
+        raise ValueError(f"team crosswalk missing columns: {sorted(required_teams - set(teams.columns))}")
+    date_col = next((key for key in ("game_date", "date", "start_date") if key in schedule.columns), None)
+    home_col = next((key for key in ("home", "home_team", "home_team_name") if key in schedule.columns), None)
+    away_col = next((key for key in ("away", "away_team", "away_team_name") if key in schedule.columns), None)
+    if not all((date_col, home_col, away_col)):
+        raise ValueError(f"schedule schema missing date/home/away fields; actual columns: {list(schedule.columns)}")
     if not required_teams.issubset(teams.columns):
         raise ValueError(f"team crosswalk missing columns: {sorted(required_teams - set(teams.columns))}")
     crosswalk = teams.drop_duplicates("id")
     d1_names = {str(x).strip().casefold(): str(x).strip() for x in crosswalk["team"]}
     rows = []
     for raw in schedule.to_dict(orient="records"):
-        date = str(raw.get("game_date", ""))[:10]
+        date = str(raw.get(date_col, ""))[:10]
         if date != today:
             continue
-        home = str(raw.get("home", "")).strip()
-        away = str(raw.get("away", "")).strip()
+        home = str(raw.get(home_col, "")).strip()
+        away = str(raw.get(away_col, "")).strip()
         if home.casefold() not in d1_names or away.casefold() not in d1_names:
             continue
         home = d1_names[home.casefold()]
         away = d1_names[away.casefold()]
-        hs, aws = raw.get("home_score"), raw.get("away_score")
+        hs = raw.get("home_score", raw.get("home_points"))
+        aws = raw.get("away_score", raw.get("away_points"))
         final = _score_present(hs) and _score_present(aws)
         rows.append({
             "date": today,
@@ -82,7 +87,8 @@ def collect_today(season: int, today: str) -> dict:
         "season": season,
         "date": today,
         "rows": rows,
-        "source_rows_for_date": int((schedule["game_date"].astype(str).str[:10] == today).sum()),
+        "source_rows_for_date": int((schedule[date_col].astype(str).str[:10] == today).sum()),
+        "schedule_columns": list(schedule.columns),
         "d1_games_found": len(rows),
         "limitations": [
             "This is a once-daily public data snapshot, not a live scoreboard.",
