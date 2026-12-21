@@ -101,7 +101,20 @@ def collect_today(season: int, today: str) -> dict:
     schedule = fetch_parquet(f"schedule/parquet/ncaa_mbb_schedule_{season}.parquet")
     rows = build_today_rows(schedule, teams, today)
     date_col, _, _ = _schema_columns(schedule)
-    source_rows = schedule[schedule[date_col].astype(str).str[:10] == today]
+    schedule_dates = schedule[date_col].astype(str).str[:10]
+    valid_dates = sorted(value for value in schedule_dates.unique().tolist() if value and value.lower() != "nat" and value.lower() != "none")
+    source_rows = schedule[schedule_dates == today]
+    date_min = valid_dates[0] if valid_dates else None
+    date_max = valid_dates[-1] if valid_dates else None
+    requested_date_in_range = bool(date_min and date_min <= today <= date_max)
+    if len(source_rows):
+        coverage_status = "source_rows_present"
+    elif not valid_dates:
+        coverage_status = "schedule_has_no_parseable_dates"
+    elif not requested_date_in_range:
+        coverage_status = "requested_date_outside_schedule_range"
+    else:
+        coverage_status = "no_source_rows_on_requested_date"
     crosswalk_names = {str(x).strip().casefold() for x in teams["team"]}
     unmatched = []
     for raw in source_rows.to_dict(orient="records"):
@@ -115,6 +128,11 @@ def collect_today(season: int, today: str) -> dict:
         "date": today,
         "rows": rows,
         "source_rows_for_date": len(source_rows),
+        "schedule_total_rows": int(len(schedule)),
+        "schedule_date_min": date_min,
+        "schedule_date_max": date_max,
+        "requested_date_in_range": requested_date_in_range,
+        "coverage_status": coverage_status,
         "unmatched_team_values": sorted(set(unmatched)),
         "unmatched_team_value_count": len(set(unmatched)),
         "schedule_columns": list(schedule.columns),
@@ -137,7 +155,7 @@ def main() -> None:
     result = collect_today(args.season, args.date)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: result[k] for k in ("source", "date", "source_rows_for_date", "d1_games_found", "limitations")}, indent=2))
+    print(json.dumps({k: result[k] for k in ("source", "date", "schedule_total_rows", "schedule_date_min", "schedule_date_max", "requested_date_in_range", "coverage_status", "source_rows_for_date", "d1_games_found", "limitations")}, indent=2))
 
 
 if __name__ == "__main__":
