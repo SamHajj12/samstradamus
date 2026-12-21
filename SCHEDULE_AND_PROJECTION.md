@@ -29,3 +29,21 @@ schedule/odds collection workflow. Schedule source adapters, national coverage
 checks, injury research, market quote collection, independent candidate
 ranking, ledger writing, and verified Pages deployment remain separate
 implementation steps. No official pick is created by these modules.
+
+
+## Public schedule adapter
+
+`scripts/fetch_ncaa_schedule.py` downloads the public SportsDataverse NCAA
+men's basketball schedule snapshot and current-season team crosswalk. It
+filters today's rows to the D-I team crosswalk and writes a source-stamped JSON
+file. The output can be passed directly to `scripts/run_slate_analysis.py`.
+
+The documented NCAA schedule schema does not include a verified venue,
+neutral-site flag, tip time, or live game status. The adapter therefore marks
+venue/neutral information as unverified and cannot distinguish in-progress
+from completed scores. This feed is useful for a first schedule adapter, not
+proof of complete or live national coverage.
+
+Home-court adjustment is now applied only when `home_venue_verified` is true
+and the game is not neutral. If the venue cannot be verified, no home-court
+adjustment is applied.
