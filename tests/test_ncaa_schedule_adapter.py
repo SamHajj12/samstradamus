@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import fetch_ncaa_schedule
 from fetch_ncaa_schedule import build_today_rows
 
 
@@ -35,6 +36,28 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
         self.assertFalse(row["home_venue_verified"])
         self.assertFalse(row["neutral_verified"])
         self.assertIsNone(row["venue"])
+
+    def test_team_ids_and_live_status_are_supported(self):
+        schedule = pd.DataFrame([{
+            "game_date": "2026-12-21", "home": "1", "away": "2",
+            "home_score": 31, "away_score": 28, "status": "in progress",
+            "contest_id": "g5"
+        }])
+        row = build_today_rows(schedule, self.teams, "2026-12-21")[0]
+        self.assertEqual(row["status"], "in_progress")
+
+    def test_collect_today_reports_source_rows_without_scope_error(self):
+        original = fetch_ncaa_schedule.fetch_parquet
+        try:
+            fetch_ncaa_schedule.fetch_parquet = lambda path: (
+                self.teams if path.startswith("team_ids/") else self.schedule
+            )
+            result = fetch_ncaa_schedule.collect_today(2027, "2026-12-21")
+            self.assertEqual(result["source_rows_for_date"], 3)
+            self.assertIn("schedule_columns", result)
+            self.assertIn("unmatched_team_values", result)
+        finally:
+            fetch_ncaa_schedule.fetch_parquet = original
 
     def test_required_schema_is_enforced(self):
         with self.assertRaises(ValueError):
