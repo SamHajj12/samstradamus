@@ -33,6 +33,12 @@ def _score_present(value: object) -> bool:
     return value is not None and not pd.isna(value)
 
 
+def _normalized_dates(values: pd.Series) -> pd.Series:
+    """Normalize mixed ISO and month/day/year schedule dates to YYYY-MM-DD."""
+    parsed = pd.to_datetime(values, errors="coerce", format="mixed")
+    return parsed.dt.strftime("%Y-%m-%d").fillna("")
+
+
 def _schema_columns(schedule: pd.DataFrame) -> tuple[str, str, str]:
     date_col = next((key for key in ("game_date", "date", "start_date") if key in schedule.columns), None)
     home_col = next((key for key in ("home", "home_team", "home_team_name") if key in schedule.columns), None)
@@ -55,8 +61,9 @@ def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) ->
     d1_names = {str(x).strip().casefold(): str(x).strip() for x in crosswalk["team"]}
     d1_ids = {str(row.id).strip(): str(row.team).strip() for row in crosswalk.itertuples(index=False)}
     rows = []
-    for raw in schedule.to_dict(orient="records"):
-        date = str(raw.get(date_col, ""))[:10]
+    normalized_dates = _normalized_dates(schedule[date_col])
+    for position, raw in enumerate(schedule.to_dict(orient="records")):
+        date = normalized_dates.iloc[position]
         if date != today:
             continue
         home = str(raw.get(home_col, "")).strip()
@@ -101,8 +108,8 @@ def collect_today(season: int, today: str) -> dict:
     schedule = fetch_parquet(f"schedule/parquet/ncaa_mbb_schedule_{season}.parquet")
     rows = build_today_rows(schedule, teams, today)
     date_col, _, _ = _schema_columns(schedule)
-    schedule_dates = schedule[date_col].astype(str).str[:10]
-    valid_dates = sorted(value for value in schedule_dates.unique().tolist() if value and value.lower() != "nat" and value.lower() != "none")
+    schedule_dates = _normalized_dates(schedule[date_col])
+    valid_dates = sorted(value for value in schedule_dates.unique().tolist() if value)
     source_rows = schedule[schedule_dates == today]
     date_min = valid_dates[0] if valid_dates else None
     date_max = valid_dates[-1] if valid_dates else None
