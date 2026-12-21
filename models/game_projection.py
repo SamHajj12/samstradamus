@@ -47,7 +47,8 @@ def project_game(
     home_pp100 = home_off + national - away_def
     away_pp100 = away_off + national - home_def
     neutral = bool(game.get("neutral", False))
-    home_adv_applied = 0.0 if neutral else home_adv
+    venue_verified = bool(game.get("home_venue_verified", False))
+    home_adv_applied = home_adv if (not neutral and venue_verified) else 0.0
     home_points = (home_pp100 + home_adv_applied) * pace / 100
     away_points = away_pp100 * pace / 100
     return {
