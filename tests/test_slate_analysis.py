@@ -1,0 +1,49 @@
+import sys
+import unittest
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from run_slate_analysis import analyze_slate
+
+
+RATINGS = {
+    "data_as_of": "2026-12-19",
+    "method": {"national_average": 105.0,
+               "estimated_home_advantage_points_per_100": 4.0},
+    "teams": [
+        {"team": "Home", "adj_off": 110, "adj_def": 100, "adj_tempo": 70,
+         "recent5_off": 120, "recent5_def": 110},
+        {"team": "Away", "adj_off": 100, "adj_def": 110, "adj_tempo": 66,
+         "recent5_off": 90, "recent5_def": 100},
+    ],
+}
+NOW = datetime(2026, 12, 21, 12, 0, tzinfo=ZoneInfo("America/New_York"))
+ROW = {"date": "2026-12-21", "home_team": "Home", "away_team": "Away",
+       "gender": "men", "division": "D-I", "status": "scheduled"}
+
+
+class SlateAnalysisTests(unittest.TestCase):
+    def test_full_slate_projection_counts(self):
+        report = analyze_slate({"A": [ROW], "B": [ROW]}, RATINGS, now=NOW)
+        self.assertEqual(report["eligible_games"], 1)
+        self.assertEqual(report["projected_games"], 1)
+        self.assertEqual(report["schedule_observations"], 2)
+        self.assertEqual(len(report["games"]), 1)
+
+    def test_missing_rating_team_reported_not_silently_dropped(self):
+        row = dict(ROW, away_team="Missing Team")
+        report = analyze_slate({"A": [row]}, RATINGS, now=NOW)
+        self.assertEqual(report["eligible_games"], 1)
+        self.assertEqual(report["projected_games"], 0)
+        self.assertEqual(len(report["unprojected_games"]), 1)
+
+    def test_model_and_coverage_warnings_present(self):
+        report = analyze_slate({"A": [ROW]}, RATINGS, now=NOW)
+        self.assertIn("not calibrated", report["model_warning"])
+        self.assertIn("does not prove", report["coverage_warning"])
+
+
+if __name__ == "__main__":
+    unittest.main()
