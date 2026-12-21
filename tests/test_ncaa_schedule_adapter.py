@@ -101,16 +101,14 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
 
 
 
-    def test_espn_ids_bridge_to_ncaa_school_ids(self):
-        aliases = pd.DataFrame([
-            {"league": "mbb", "team_id": "150", "team_id_source": "espn", "source": "ncaa", "source_id": "1", "id_kind": "school"},
-            {"league": "mbb", "team_id": "153", "team_id_source": "espn", "source": "ncaa", "source_id": "2", "id_kind": "school"},
-            {"league": "mbb", "team_id": "999", "team_id_source": "espn", "source": "ncaa", "source_id": "999", "id_kind": "school"},
-            {"league": "mbb", "team_id": "1", "team_id_source": "espn", "source": "fox", "source_id": "1", "id_kind": "team"},
-            # Same ESPN ID, but an NBA row must never overwrite the MBB mapping.
-            {"league": "nba", "team_id": "150", "team_id_source": "espn", "source": "ncaa", "source_id": "999", "id_kind": "school"},
+    def test_espn_ids_bridge_to_season_ncaa_team_ids(self):
+        crosswalk = pd.DataFrame([
+            {"season": "2026-27", "ncaa_team_id": "1", "espn_team_id": 150},
+            {"season": "2026-27", "ncaa_team_id": "2", "espn_team_id": 153},
+            {"season": "2025-26", "ncaa_team_id": "1", "espn_team_id": 999},
+            {"season": "2026-27", "ncaa_team_id": "999", "espn_team_id": 999},
         ])
-        bridge = fetch_ncaa_schedule.build_espn_ncaa_bridge(self.teams, aliases)
+        bridge = fetch_ncaa_schedule.build_espn_ncaa_bridge(self.teams, crosswalk, 2027)
         self.assertEqual(bridge, {"150": "1", "153": "2"})
         payload = {"events": [{
             "id": "bridge-game", "date": "2026-12-21T18:00:00Z",
