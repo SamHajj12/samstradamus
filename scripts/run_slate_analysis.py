@@ -68,7 +68,11 @@ def main() -> None:
     parser.add_argument("--ratings", type=Path, default=Path("data/cbb-team-ratings.json"))
     parser.add_argument("--output", type=Path, default=Path("data/slate-analysis.json"))
     args = parser.parse_args()
-    source_rows = json.loads(args.schedule_json.read_text(encoding="utf-8"))
+    schedule_payload = json.loads(args.schedule_json.read_text(encoding="utf-8"))
+    if isinstance(schedule_payload, dict) and "rows" in schedule_payload:
+        source_rows = {str(schedule_payload.get("source", "schedule_feed")): schedule_payload["rows"]}
+    else:
+        source_rows = schedule_payload
     ratings = json.loads(args.ratings.read_text(encoding="utf-8"))
     report = analyze_slate(source_rows, ratings, now=datetime.now(ZoneInfo("America/New_York")))
     args.output.parent.mkdir(parents=True, exist_ok=True)
