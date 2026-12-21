@@ -234,10 +234,14 @@ def collect_today(season: int, today: str) -> dict:
     # Alias asset bridges ESPN team IDs to stats.ncaa.org school IDs. Filtered
     # against the season's NCAA team list, it preserves the D-I population.
     crosswalk_url = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_crosswalk/ncaa_espn_team_crosswalk.parquet"
+    crosswalk_error = None
     try:
         crosswalk = fetch_release_parquet(crosswalk_url)
-    except Exception:
+        if crosswalk.empty:
+            raise ValueError("NCAA/ESPN crosswalk download returned an empty table")
+    except Exception as exc:
         crosswalk = None
+        crosswalk_error = f"{type(exc).__name__}: {exc}"
     date_col, _, _ = _schema_columns(schedule)
     schedule_dates = _normalized_dates(schedule[date_col])
     valid_dates = sorted(value for value in schedule_dates.unique().tolist() if value)
@@ -289,9 +293,10 @@ def collect_today(season: int, today: str) -> dict:
         "schedule_columns": list(schedule.columns),
         **espn_diagnostics,
         "espn_error": espn_error,
+        "espn_crosswalk_error": crosswalk_error,
         "limitations": [
             "ESPN's public scoreboard is an unofficial, undocumented endpoint and may change.",
-            "ESPN team IDs are bridged to stats.ncaa.org school IDs through SportsDataverse NCAA aliases; unmatched events are excluded.",
+            "ESPN team IDs are bridged to season-specific stats.ncaa.org team IDs through the SportsDataverse NCAA/ESPN team crosswalk; unmatched events are excluded.",
             "SportsDataverse remains a historical archive and may lag the current date.",
             "Tip time is the ESPN event timestamp; verify timezone/display before user-facing publication.",
         ],
