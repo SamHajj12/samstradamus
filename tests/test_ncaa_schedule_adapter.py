@@ -64,6 +64,12 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
         finally:
             fetch_ncaa_schedule.fetch_parquet = original
 
+    def test_month_day_year_dates_are_normalized_for_filtering(self):
+        schedule = self.schedule.copy()
+        schedule["game_date"] = schedule["game_date"].map(lambda value: pd.to_datetime(value).strftime("%m/%d/%Y"))
+        rows = build_today_rows(schedule, self.teams, "2026-12-21")
+        self.assertEqual(len(rows), 2)
+
     def test_requested_date_outside_feed_range_is_explained(self):
         original = fetch_ncaa_schedule.fetch_parquet
         try:
