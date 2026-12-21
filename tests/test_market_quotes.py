@@ -43,6 +43,13 @@ class MarketQuoteTests(unittest.TestCase):
         self.assertIsNone(choose_quote([quote("draftkings", market="total")],
                                        "spread", now=NOW))
 
+    def test_quote_selection_can_be_scoped_to_event(self):
+        other = quote("draftkings", event_id="game-2")
+        target = quote("fanduel", event_id="game-1")
+        chosen = choose_quote([other, target], "spread", now=NOW, event_id="game-1")
+        self.assertEqual(chosen["book"], "fanduel")
+        self.assertEqual(chosen["event_id"], "game-1")
+
     def test_missing_market_returns_none(self):
         self.assertIsNone(choose_quote([], "total", now=NOW))
 
