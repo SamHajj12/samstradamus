@@ -13,7 +13,7 @@ def evaluate_predictions(rows: list[dict[str, Any]]) -> dict[str, Any]:
     usable = []
     excluded = []
     for index, row in enumerate(rows):
-        if not row.get("captured_before_tip"):
+        if row.get("captured_before_tip") is not True:
             excluded.append({"index": index, "reason": "prediction not verified pregame"})
             continue
         required = ("predicted_home_points", "predicted_away_points",
@@ -30,7 +30,7 @@ def evaluate_predictions(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if not all(math.isfinite(value) for value in values.values()):
             excluded.append({"index": index, "reason": "non-finite score"})
             continue
-        usable.append({**row, **values})
+        usable.append({**row, **values, "_source_index": index})
 
     if not usable:
         return {
@@ -42,7 +42,6 @@ def evaluate_predictions(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
     total_errors = []
     spread_errors = []
-    home_win_pairs = []
     brier = []
     log_losses = []
     for row in usable:
@@ -53,22 +52,25 @@ def evaluate_predictions(rows: list[dict[str, Any]]) -> dict[str, Any]:
         total_errors.append(abs(predicted_total - actual_total))
         spread_errors.append(abs(predicted_margin - actual_margin))
         if row.get("home_win_probability") is not None and actual_margin != 0:
-            probability = float(row["home_win_probability"])
-            if not 0 <= probability <= 1:
-                excluded.append({"index": row.get("id"), "reason": "invalid home win probability"})
+            try:
+                probability = float(row["home_win_probability"])
+            except (TypeError, ValueError):
+                excluded.append({"index": row["_source_index"], "reason": "non-numeric home win probability"})
+                continue
+            if not math.isfinite(probability) or not 0 <= probability <= 1:
+                excluded.append({"index": row["_source_index"], "reason": "invalid home win probability"})
                 continue
             outcome = 1.0 if actual_margin > 0 else 0.0
             brier.append((probability - outcome) ** 2)
             clipped = min(1 - 1e-12, max(1e-12, probability))
             log_losses.append(-(outcome * math.log(clipped) + (1 - outcome) * math.log(1 - clipped)))
-            home_win_pairs.append((probability, outcome))
 
     metrics = {
         "total_mae_points": round(sum(total_errors) / len(total_errors), 4),
         "spread_margin_mae_points": round(sum(spread_errors) / len(spread_errors), 4),
         "home_win_brier_score": round(sum(brier) / len(brier), 6) if brier else None,
         "home_win_log_loss": round(sum(log_losses) / len(log_losses), 6) if log_losses else None,
-        "games_with_win_probabilities": len(home_win_pairs),
+        "games_with_win_probabilities": len(brier),
     }
     return {
         "games_scored": len(usable),
