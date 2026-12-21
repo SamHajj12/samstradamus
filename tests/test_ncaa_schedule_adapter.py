@@ -55,7 +55,7 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
             fetch_ncaa_schedule.fetch_parquet = lambda path: (
                 self.teams if path.startswith("team_ids/") else self.schedule
             )
-            fetch_ncaa_schedule.fetch_espn_today = lambda teams, today: ([], {"espn_events_returned": 0, "espn_d1_games_matched": 0})
+            fetch_ncaa_schedule.fetch_espn_today = lambda teams, today, aliases=None: ([], {"espn_events_returned": 0, "espn_d1_games_matched": 0})
             result = fetch_ncaa_schedule.collect_today(2027, "2026-12-21")
             self.assertEqual(result["source_rows_for_date"], 3)
             self.assertIn("schedule_columns", result)
@@ -79,7 +79,9 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
     def test_requested_date_outside_feed_range_is_explained(self):
         original = fetch_ncaa_schedule.fetch_parquet
         original_espn = fetch_ncaa_schedule.fetch_espn_today
+        original_alias = fetch_ncaa_schedule.fetch_release_parquet
         try:
+            fetch_ncaa_schedule.fetch_release_parquet = lambda url: pd.DataFrame()
             fetch_ncaa_schedule.fetch_parquet = lambda path: (
                 self.teams if path.startswith("team_ids/") else self.schedule
             )
