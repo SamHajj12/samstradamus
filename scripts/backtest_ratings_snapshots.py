@@ -178,12 +178,14 @@ def build_backtest(season, snapshots=None):
     if "espn_game_id" in games.columns:
         try:
             espn_schedule = fetch_espn_schedule(season)
-            required_espn = {"id", "game_date_time", "neutral_site", "venue_full_name"}
+            required_espn = {"id", "game_date_time", "time_valid", "neutral_site", "venue_full_name"}
             missing_espn = required_espn - set(espn_schedule.columns)
             if missing_espn:
                 raise RuntimeError(f"ESPN schedule schema missing columns: {sorted(missing_espn)}")
             espn_schedule["id"] = espn_schedule["id"].astype(str).str.strip()
             espn_schedule = espn_schedule.drop_duplicates("id")
+            espn_schedule["game_date_time"] = pd.to_datetime(espn_schedule["game_date_time"], errors="coerce")
+            espn_schedule.loc[~espn_schedule["time_valid"].fillna(False).astype(bool), "game_date_time"] = pd.NaT
             games["espn_game_id"] = games["espn_game_id"].astype(str).str.strip()
             games = games.merge(
                 espn_schedule[["id", "game_date_time", "neutral_site", "venue_full_name"]],
