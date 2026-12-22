@@ -56,6 +56,8 @@ def _status(raw_status: str, home_score: object, away_score: object) -> str:
         return "canceled" if "cancel" in value else "postponed"
     if any(token in value for token in ("progress", "live", "in play", "halftime", "half time")):
         return "in_progress"
+    if any(token in value for token in ("scheduled", "pre_game", "pregame", "preview")):
+        return "scheduled"
     if value in {"final", "complete", "completed", "status_final"}:
         return "final"
     if _score_present(home_score) and _score_present(away_score):
