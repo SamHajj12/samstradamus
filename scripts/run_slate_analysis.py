@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 import sys
 from typing import Any
@@ -68,6 +68,7 @@ def analyze_slate(
         projected.append({**game, **projection})
     return {
         "schema_version": 1,
+        "generated_at_utc": current.astimezone(timezone.utc).isoformat(),
         "date": reconciled["date"],
         "ratings_data_as_of": ratings_as_of,
         "ratings_age_days": ratings_age_days,
