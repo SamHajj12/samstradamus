@@ -24,8 +24,7 @@ def payload():
                     "market_id": 2, "period_id": 0, "name": "spread",
                     "participants": [
                         {"name": "Home Team", "lines": [{
-                            "id": "spread-home",
-                            "value": "-4.5",
+                            "id": "spread-home", "value": "-4.5",
                             "prices": {
                                 "19": {"price": -110, "updated_at": "2026-12-22T17:55:00Z", "is_main_line": True},
                                 "23": {"price": -108, "updated_at": "2026-12-22T17:56:00Z", "is_main_line": True},
@@ -67,7 +66,7 @@ class TheRundownAdapterTests(unittest.TestCase):
         rows = normalize_events(payload(), retrieved_at=NOW)
         self.assertEqual(len(rows), 5)
         self.assertEqual({row["book"] for row in rows}, {"draftkings", "fanduel", "caesars"})
-        self.assertEqual({row["market"] for row in rows}, {"spread", "total"})\n        self.assertFalse(any(row["book"] == "betmgm" for row in rows))
+        self.assertEqual({row["market"] for row in rows}, {"spread", "total"})
         self.assertTrue(all(row["event_id"] == "event-123" for row in rows))
 
     def test_preserves_book_timestamp_not_fetch_time(self):
@@ -81,10 +80,9 @@ class TheRundownAdapterTests(unittest.TestCase):
         totals = [row for row in rows if row["market"] == "total"]
         self.assertEqual({row["selection"] for row in totals}, {"Over", "Under"})
 
-    def test_ignores_closed_unknown_and_non_main_period_prices(self):
+    def test_ignores_closed_unknown_and_non_full_game_prices(self):
         rows = normalize_events(payload(), retrieved_at=NOW)
         self.assertFalse(any(row["book"] == "betmgm" for row in rows))
-        self.assertTrue(any(row["book"] == "caesars" for row in rows))
         self.assertFalse(any(row["provider_affiliate_id"] == "99" for row in rows))
         self.assertEqual(sum(row["market"] == "spread" for row in rows), 3)
 

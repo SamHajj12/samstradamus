@@ -10,6 +10,10 @@ The college basketball spread process and totals process are evaluated separatel
 
 A first reproducible Monte Carlo prototype is in [models/totals_model.py](./models/totals_model.py), with an example input and automated unit tests. It simulates possession-level scoring outcomes, calibrates the event distribution to opponent-adjusted efficiency baselines, and compares the resulting total distribution with an optional market line.
 
-**Important:** this is prototype software, not a validated betting model. It does not fetch team ratings, injuries, lineups, or DraftKings prices. Inputs must be verified pregame snapshots. The model must pass historical walk-forward and holdout evaluation before it is described as validated or used as a proven edge.
+**Important:** this is prototype software, not a validated betting model. It does not fetch team ratings, injuries, lineups, or sportsbook prices. Inputs must be verified pregame snapshots. The model must pass historical walk-forward and holdout evaluation before it is described as validated or used as a proven edge.
 
-## Market data integration\n\nAn optional TheRundown V2 adapter fetches timestamped main-game spreads and totals from supported books. Configure the `THERUNDOWN_API_KEY` GitHub Actions secret to run the manual [Collect NCAA market quotes](./.github/workflows/collect-market-quotes.yml) workflow. The initial free-tier request scope is DraftKings, FanDuel, and BetMGM; the adapter is provider-specific only at the ingestion boundary and emits the common quote schema. It does not publish picks or create probabilities. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).\n\nWebsite: https://samhajj12.github.io/samstradamus/
+## Market data integration
+
+An optional TheRundown V2 adapter fetches timestamped main-game spreads and totals from supported books. Configure the `THERUNDOWN_API_KEY` GitHub Actions secret to run the manual [Collect NCAA market quotes](./.github/workflows/collect-market-quotes.yml) workflow. The initial free-tier request scope is DraftKings, FanDuel, and BetMGM; the adapter emits the common Samstradamus quote schema. It does not publish picks or create probabilities. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
+
+Website: https://samhajj12.github.io/samstradamus/

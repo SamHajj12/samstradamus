@@ -1,7 +1,7 @@
 """Normalize and rank externally observed college-basketball market quotes.
 
-This module deliberately does not scrape sportsbook websites. A separate,
-permitted collector must supply timestamped quotes in the documented schema.
+This module validates supplied quotes. It does not scrape sportsbooks or
+manufacture prices, probabilities, consensus lines, or recommendations.
 """
 from __future__ import annotations
 
@@ -41,6 +41,11 @@ def validate_quote(quote: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("market must be spread or total")
     if book not in BOOK_PRIORITY:
         raise ValueError(f"unsupported book: {book}")
+    selection = str(quote.get("selection", "")).strip()
+    if not selection:
+        raise ValueError(f"{market} quote requires a selection/side")
+    if market == "total" and selection.lower() not in {"over", "under"}:
+        raise ValueError("total selection must be Over or Under")
     try:
         line = float(quote["line"])
         odds_value = float(quote["odds"])
@@ -55,14 +60,13 @@ def validate_quote(quote: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("odds must be valid nonzero American odds")
     if market == "total" and line <= 0:
         raise ValueError("total line must be positive")
-    if market == "spread" and not str(quote.get("selection", "")).strip():
-        raise ValueError("spread quote requires a selection/team")
     captured = _parse_time(str(quote["captured_at"]))
     return {
         **quote,
         "event_id": str(quote["event_id"]).strip(),
         "market": market,
         "book": book,
+        "selection": selection,
         "line": line,
         "odds": odds,
         "captured_at": captured.isoformat().replace("+00:00", "Z"),
@@ -77,12 +81,13 @@ def choose_quote(
     now: datetime | None = None,
     max_age_minutes: int = 20,
     event_id: str | None = None,
+    selection: str | None = None,
+    line: float | None = None,
 ) -> dict[str, Any] | None:
-    """Choose freshest eligible quote, preferring DK then named alternatives.
+    """Choose a fresh quote for one exact event/market/side/line.
 
-    Quotes are first filtered for freshness. Within a book, the newest quote
-    wins. Book priority is applied only after freshness, so a stale DK quote
-    cannot outrank a current alternate-book quote.
+    Freshness is applied before book preference. If selection is omitted and
+    the supplied quotes contain multiple sides, no quote is selected.
     """
     if market not in {"spread", "total"}:
         raise ValueError("market must be spread or total")
@@ -100,8 +105,12 @@ def choose_quote(
             continue
         age = (current - quote["_captured_dt"]).total_seconds() / 60
         if (quote["market"] == market and 0 <= age <= max_age_minutes
-                and (event_id is None or quote["event_id"] == str(event_id))):
+                and (event_id is None or quote["event_id"] == str(event_id))
+                and (selection is None or quote["selection"].casefold() == selection.casefold())
+                and (line is None or quote["line"] == float(line))):
             valid.append(quote)
+    if selection is None and len({q["selection"].casefold() for q in valid}) > 1:
+        return None
     if not valid:
         return None
     valid.sort(key=lambda q: (BOOK_PRIORITY[q["book"]], -q["_captured_dt"].timestamp()))

@@ -13,9 +13,8 @@ NOW = datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc)
 def quote(book, captured="2026-12-21T15:59:00Z", market="spread", **extra):
     row = {"event_id": "game-1", "market": market, "book": book,
            "line": -3.5 if market == "spread" else 145.5,
-           "odds": -110, "captured_at": captured}
-    if market == "spread":
-        row["selection"] = "Home"
+           "odds": -110, "captured_at": captured,
+           "selection": "Home" if market == "spread" else "Over"}
     row.update(extra)
     return row
 
@@ -50,6 +49,22 @@ class MarketQuoteTests(unittest.TestCase):
         self.assertEqual(chosen["book"], "fanduel")
         self.assertEqual(chosen["event_id"], "game-1")
 
+    def test_total_side_and_line_can_be_selected_exactly(self):
+        rows = [
+            quote("draftkings", market="total", selection="Over", line=145.5),
+            quote("fanduel", market="total", selection="Under", line=145.5),
+        ]
+        chosen = choose_quote(rows, "total", now=NOW, selection="Under", line=145.5)
+        self.assertEqual(chosen["selection"], "Under")
+        self.assertEqual(chosen["book"], "fanduel")
+
+    def test_ambiguous_two_sided_market_is_not_arbitrarily_selected(self):
+        rows = [
+            quote("draftkings", market="total", selection="Over"),
+            quote("fanduel", market="total", selection="Under"),
+        ]
+        self.assertIsNone(choose_quote(rows, "total", now=NOW))
+
     def test_missing_market_returns_none(self):
         self.assertIsNone(choose_quote([], "total", now=NOW))
 
@@ -69,6 +84,12 @@ class MarketQuoteTests(unittest.TestCase):
 
     def test_spread_requires_selection(self):
         row = quote("draftkings")
+        row.pop("selection")
+        with self.assertRaises(ValueError):
+            validate_quote(row)
+
+    def test_total_requires_over_or_under(self):
+        row = quote("draftkings", market="total")
         row.pop("selection")
         with self.assertRaises(ValueError):
             validate_quote(row)

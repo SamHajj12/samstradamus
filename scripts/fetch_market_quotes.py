@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch today's NCAAB main spread/total prices from TheRundown V2."""
+"""Fetch NCAAB main spread/total prices from TheRundown V2."""
 from __future__ import annotations
 
 import argparse
@@ -7,15 +7,17 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import sys
 from zoneinfo import ZoneInfo
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))
 from therundown_adapter import normalize_events
 
 API_BASE = "https://therundown.io/api/v2"
 SPORT_ID = 5
-DEFAULT_AFFILIATES = "19,23,22"  # DraftKings, FanDuel, BetMGM (free-tier coverage)
+DEFAULT_AFFILIATES = "19,23,22"  # DraftKings, FanDuel, BetMGM on free tier
 
 
 def eastern_offset_minutes(moment: datetime) -> int:
@@ -26,16 +28,19 @@ def eastern_offset_minutes(moment: datetime) -> int:
 
 
 def fetch_quotes(date: str, api_key: str, *, session=requests, affiliates: str = DEFAULT_AFFILIATES) -> dict:
-    datetime.strptime(date, "%Y-%m-%d")
+    parsed_date = datetime.strptime(date, "%Y-%m-%d").date()
     if not api_key.strip():
         raise ValueError("THERUNDOWN_API_KEY is required")
     now = datetime.now(timezone.utc)
+    # Use the UTC offset applicable to the requested Eastern calendar date.
+    local_midday = datetime(parsed_date.year, parsed_date.month, parsed_date.day,
+                            12, 0, tzinfo=ZoneInfo("America/New_York"))
     params = {
         "market_ids": "2,3",
         "affiliate_ids": affiliates,
         "main_line": "true",
         "hide_closed": "true",
-        "offset": str(eastern_offset_minutes(local_date)),
+        "offset": str(eastern_offset_minutes(local_midday)),
     }
     response = session.get(
         f"{API_BASE}/sports/{SPORT_ID}/events/{date}",
