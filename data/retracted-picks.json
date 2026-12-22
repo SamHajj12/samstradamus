@@ -1,0 +1,32 @@
+{
+  "note": "Retracted from public official picks ledger on 2026-12-22 because no contemporaneous Samstradamus projection, probability, or model edge was recorded. Preserved for audit; not graded and not counted as model performance.",
+  "retracted_at": "2026-12-22",
+  "bets": [
+    {
+      "date": "2026-12-22",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Rice -12.5",
+      "line": -12.5,
+      "odds": "-110",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0,
+      "game_time_et": "2:00 PM ET"
+    },
+    {
+      "date": "2026-12-22",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Harvard / Saint Mary's Over 140.5",
+      "line": 140.5,
+      "odds": "-112",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0,
+      "game_time_et": "9:00 PM ET"
+    }
+  ]
+}
