@@ -465,9 +465,9 @@
       "line": 18.5,
       "odds": "-110",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "net_units": null,
+      "status": "Lost",
+      "result": "Loss",
+      "net_units": -1,
       "game_time_et": "8:01 PM ET"
     },
     {
@@ -478,9 +478,9 @@
       "line": 149.5,
       "odds": "-111",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "net_units": null,
+      "status": "Lost",
+      "result": "Loss",
+      "net_units": -1,
       "game_time_et": "7:00 PM ET"
     }
   ],
