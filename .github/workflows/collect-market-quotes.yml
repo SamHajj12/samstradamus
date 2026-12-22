@@ -1,18 +1,22 @@
-name: Collect NCAA market quotes
+name: Collect NCAA market quote coverage
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/collect-market-quotes.yml'
+      - 'scripts/inspect_odds_gap_board.py'
   workflow_dispatch:
-    inputs:
-      date:
-        description: Eastern slate date (YYYY-MM-DD); defaults to today
-        required: false
-        type: string
+  schedule:
+    # UTC schedule covers 11:30 AM and 12:30 PM Eastern year-round;
+    # the script skips the extra hour outside those local windows.
+    - cron: "30 15-17 * * *"
 permissions:
   contents: read
 concurrency:
   group: ncaa-market-quotes
   cancel-in-progress: false
 jobs:
-  collect:
+  inspect-public-board:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,45 +25,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install public schedule dependencies
-        run: python -m pip install --upgrade pip numpy pandas pyarrow requests
-      - name: Fetch public NCAA schedule
-        env:
-          SLATE_DATE: ${{ inputs.date }}
+      - name: Install HTTP dependency
+        run: python -m pip install --upgrade pip requests
+      - name: Inspect The Odds Gap public assistant board
         run: |
-          if [ -n "$SLATE_DATE" ]; then
-            python scripts/fetch_ncaa_schedule.py --date "$SLATE_DATE"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python scripts/inspect_odds_gap_board.py --only-et-window
           else
-            python scripts/fetch_ncaa_schedule.py
+            python scripts/inspect_odds_gap_board.py
           fi
-      - name: Fetch public ESPN odds (no key or account)
-        env:
-          PYTHONPATH: models
-        run: python scripts/fetch_espn_public_odds.py
-      - name: Publish sanitized coverage summary and delete raw snapshot
-        run: |
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          data = json.loads(Path("data/market-quotes.json").read_text())
-          lines = [
-              f"## ESPN public NCAA odds — {data.get('date_et')} ET",
-              "",
-              f"- Authentication required: {data.get('authentication_required')}",
-              f"- Games requested: {data.get('games_requested')}",
-              f"- Games with quotes: {data.get('games_with_quotes')}",
-              f"- Quote rows: {data.get('quote_count')}",
-              "",
-              "| Provider key | Rows |",
-              "|---|---:|",
-          ]
-          lines += [f"| {book} | {count} |" for book, count in sorted(data.get("book_counts", {}).items())]
-          lines += ["", f"- Fetch errors: {len(data.get('errors', []))}", "",
-                    "Quotes without a sportsbook update timestamp are retrieval-only and cannot qualify for automated wagers."]
-          summary = "\n".join(lines) + "\n"
-          print(summary)
-          if os.environ.get("GITHUB_STEP_SUMMARY"):
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as handle:
-                  handle.write(summary)
-          Path("data/market-quotes.json").unlink(missing_ok=True)
-          PY
