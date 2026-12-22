@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-21",
+  "last_updated": "2026-12-22",
   "bets": [
     {
       "date": "2026-12-01",
@@ -482,6 +482,32 @@
       "result": "Loss",
       "net_units": -1,
       "game_time_et": "7:00 PM ET"
+    },
+    {
+      "date": "2026-12-22",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Rice -12.5",
+      "line": -12.5,
+      "odds": "-110",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0,
+      "game_time_et": "2:00 PM ET"
+    },
+    {
+      "date": "2026-12-22",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Harvard / Saint Mary's Over 140.5",
+      "line": 140.5,
+      "odds": "-112",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0,
+      "game_time_et": "9:00 PM ET"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
