@@ -16,4 +16,13 @@ A first reproducible Monte Carlo prototype is in [models/totals_model.py](./mode
 
 The no-signup market-data diagnostic uses The Odds Gap's public NCAAB spread/total widgets, which require no account, subscription, API key, or GitHub secret. It now matches widget games to the current NCAA schedule using both teams and tip time, and checks the source timestamp against the 20-minute freshness rule. Quote values are processed in memory only; raw odds are not committed, uploaded, or republished. Derived public findings must credit The Odds Gap. The diagnostic is scheduled at 11:05 AM and 12:05 PM Eastern, ahead of the 11:30 AM and 12:30 PM model windows. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
 
+## Daily slate baseline report
+
+The full-slate NCAA baseline report is scheduled for 11:30 AM and 12:30 PM
+Eastern. It fetches the current public D-I schedule and generates transparent
+point projections as a downloadable GitHub Actions artifact. The scheduled
+workflow uses a timezone-aware Eastern-hour gate to handle daylight saving
+time. These projections remain explicitly unvalidated and do not create
+official picks or ledger entries.
+
 Website: https://samhajj12.github.io/samstradamus/
