@@ -23,21 +23,16 @@ jobs:
           python-version: "3.12"
       - name: Install data dependencies
         run: python -m pip install --upgrade pip requests
-      - name: Fetch timestamped market quotes
+      - name: Fetch timestamped main-line quotes
         env:
           PYTHONPATH: models
-          THERUNDOWN_API_KEY: ${{ secrets.THERUNDOWN_API_KEY }}
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           SLATE_DATE: ${{ inputs.date }}
         run: |
           if [ -n "$SLATE_DATE" ]; then
-            python scripts/fetch_market_quotes.py --date "$SLATE_DATE"
+            python scripts/fetch_odds_api_quotes.py --date "$SLATE_DATE"
           else
-            python scripts/fetch_market_quotes.py
+            python scripts/fetch_odds_api_quotes.py
           fi
-      - name: Upload quote snapshot
-        uses: actions/upload-artifact@v4
-        with:
-          name: ncaa-market-quotes
-          path: data/market-quotes.json
-          if-no-files-found: error
-          retention-days: 30
+      - name: Publish sanitized coverage summary and remove raw snapshot
+        run: python scripts/summarize_market_quotes.py --delete-input
