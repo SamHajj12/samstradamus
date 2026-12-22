@@ -33,6 +33,23 @@ class SlateAnalysisTests(unittest.TestCase):
         self.assertEqual(len(report["games"]), 1)
         self.assertEqual(report["generated_at_utc"], "2026-12-21T17:00:00+00:00")
 
+    def test_future_tip_is_verified_pregame(self):
+        row = dict(ROW, tip_time_et="2026-12-21T18:00:00Z")
+        report = analyze_slate({"A": [row]}, RATINGS, now=NOW)
+        self.assertIs(report["games"][0]["captured_before_tip"], True)
+        self.assertEqual(report["games"][0]["capture_status"], "verified_pregame")
+
+    def test_missing_tip_time_is_not_assumed_pregame(self):
+        report = analyze_slate({"A": [ROW]}, RATINGS, now=NOW)
+        self.assertIsNone(report["games"][0]["captured_before_tip"])
+        self.assertEqual(report["games"][0]["capture_status"], "tip_time_missing")
+
+    def test_in_progress_game_is_never_verified_pregame(self):
+        row = dict(ROW, status="in_progress", tip_time_et="2026-12-21T18:00:00Z")
+        report = analyze_slate({"A": [row]}, RATINGS, now=NOW)
+        self.assertIs(report["games"][0]["captured_before_tip"], False)
+        self.assertEqual(report["games"][0]["capture_status"], "already_in_progress")
+
     def test_missing_rating_team_reported_not_silently_dropped(self):
         row = dict(ROW, away_team="Missing Team")
         report = analyze_slate({"A": [row]}, RATINGS, now=NOW)
