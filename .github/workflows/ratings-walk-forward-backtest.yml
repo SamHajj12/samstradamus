@@ -1,0 +1,53 @@
+name: NCAA ratings walk-forward backtest
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * 0"
+permissions:
+  contents: read
+concurrency:
+  group: ncaa-ratings-walk-forward-backtest
+  cancel-in-progress: false
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install data dependencies
+        run: python -m pip install --upgrade pip numpy pandas pyarrow requests
+      - name: Run pregame-only historical ratings backtest
+        env:
+          PYTHONPATH: models
+        run: python scripts/backtest_ratings_snapshots.py --output data/model-backtest-latest.json
+      - name: Upload backtest report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ncaa-ratings-walk-forward-backtest
+          path: data/model-backtest-latest.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish metric summary
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report=json.loads(Path("data/model-backtest-latest.json").read_text())
+          lines=[
+            "## NCAA ratings walk-forward backtest",
+            "",
+            f"- Games scored: {report['games_scored']}",
+            f"- Dates scored: {len(report['game_dates_scored'])}",
+            f"- Snapshots available / used: {report['snapshot_versions_available']} / {report['snapshot_versions_used']}",
+            f"- Overall metrics: {json.dumps(report['overall_metrics'], sort_keys=True)}",
+            "",
+            report["validation_warning"],
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+            f.write("\n".join(lines)+"\n")
+          PY
