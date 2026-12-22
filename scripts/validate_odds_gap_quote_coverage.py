@@ -9,12 +9,14 @@ import argparse, json, os
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
+import sys
 
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"models"))
 from odds_gap_adapter import normalize_widget_quotes
 
 WIDGET_URL="https://theoddsgap.com/api/widget-data"
 USER_AGENT="Samstradamus/1.0 (personal model research)"
-ROOT=Path(__file__).resolve().parents[1]
 
 def fetch_widget(market):
     response=requests.get(
