@@ -6,11 +6,13 @@ mandatory. Freshness is checked before book priority.
 
 ## No-signup market-data source
 
-The current no-key diagnostic source is [The Odds Gap assistant board](https://theoddsgap.com/assistant/v1/board).
-It is a public, read-only JSON endpoint: no account, subscription, API key, or
-GitHub secret is required. It returns upcoming games and summary-level best
-prices; its response includes a source timestamp and a page link. The free
-board is refreshed hourly.
+The current no-key diagnostic source is [The Odds Gap](https://theoddsgap.com/api-docs).
+Its public, read-only endpoints require no account, subscription, API key, or
+GitHub secret. The assistant board returns upcoming games and summary-level
+best prices. The widget endpoint can request NCAAB spreads or totals, with at
+most 10 games per request and prices at the sportsbook-consensus line. Both
+return source timestamps; the assistant board also returns a source page link.
+The public endpoints are refreshed hourly.
 
 The source permits personal betting, research, and model use with attribution,
 and permits publishing derived charts/findings with a link. It does not permit
@@ -35,10 +37,12 @@ and the [hoopR implementation note](https://rdrr.io/cran/wehoop/src/R/espn_baske
 
 ## Diagnostic and quote eligibility
 
-The scheduled workflow makes one low-frequency request at 11:30 AM and one at
-12:30 PM Eastern. The first implementation inspects response schema and NCAAB
-coverage only; it does not retain prices or publish picks. No high-frequency
-polling or bulk export is used.
+The scheduled workflow checks the assistant board plus the NCAAB spread and
+total widgets at 11:30 AM and 12:30 PM Eastern. It records coverage, timestamps,
+and field names only; it does not retain prices or publish picks. The widget
+endpoint is limited to 10 games per market per request, so coverage is not
+assumed to include the full slate. No high-frequency polling or bulk export is
+used.
 
 Before a price can qualify for valuation, Samstradamus must verify:
 - the exact game and team mapping;
