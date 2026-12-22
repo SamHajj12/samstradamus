@@ -65,7 +65,28 @@ def analyze_slate(
                 "reason": str(exc),
             })
             continue
-        projected.append({**game, **projection})
+        tip_time = game.get("tip_time_et")
+        capture_status = "tip_time_missing"
+        captured_before_tip = None
+        if game.get("status") == "in_progress":
+            capture_status = "already_in_progress"
+            captured_before_tip = False
+        elif tip_time:
+            try:
+                parsed_tip = datetime.fromisoformat(str(tip_time).replace("Z", "+00:00"))
+                if parsed_tip.tzinfo is None:
+                    capture_status = "tip_time_timezone_missing"
+                else:
+                    captured_before_tip = current.astimezone(timezone.utc) < parsed_tip.astimezone(timezone.utc)
+                    capture_status = "verified_pregame" if captured_before_tip else "at_or_after_tip"
+            except ValueError:
+                capture_status = "tip_time_invalid"
+        projected.append({
+            **game,
+            **projection,
+            "captured_before_tip": captured_before_tip,
+            "capture_status": capture_status,
+        })
     return {
         "schema_version": 1,
         "generated_at_utc": current.astimezone(timezone.utc).isoformat(),
