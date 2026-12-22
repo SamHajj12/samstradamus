@@ -20,7 +20,7 @@ class WalkForwardSnapshotTests(unittest.TestCase):
     def test_same_day_snapshot_is_allowed_only_before_tip(self):
         rows=[
           self.snap("2026-12-21T16:00:00+00:00","2026-12-21","before-tip"),
-          self.snap("2026-12-21T22:00:00+00:00","2026-12-21","after-tip"),
+          self.snap("2026-12-22T02:00:00+00:00","2026-12-21","after-tip"),
           self.snap("2026-12-21T15:00:00+00:00","2026-12-22","future-data")
         ]
         chosen=select_pregame_snapshot(rows,"2026-12-21",game_start="2026-12-21T19:00:00-05:00")
