@@ -51,7 +51,9 @@ jobs:
             f"- Games scored: {report['games_scored']}",
             f"- Dates scored: {len(report['game_dates_scored'])}",
             f"- Snapshots available / used: {report['snapshot_versions_available']} / {report['snapshot_versions_used']}",
-            f"- Overall metrics: {json.dumps(report['overall_metrics'], sort_keys=True)}",
+            f"- Raw projection metrics: {json.dumps(report['overall_metrics'], sort_keys=True)}",
+            f"- Walk-forward bias-adjusted metrics: {json.dumps(report['walk_forward_bias_adjusted_metrics'], sort_keys=True)}",
+            f"- Bias-adjusted sample coverage: {json.dumps(report['bias_adjustment_coverage'], sort_keys=True)}",
             "",
             report["validation_warning"],
           ]
