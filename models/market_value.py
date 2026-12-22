@@ -1,7 +1,7 @@
 """Rank independently priced spread and total candidates from model probabilities.
 
 Probabilities must come from a separately tested distribution model. This
-module does not manufacture probabilities from a point projection.
+module does not manufacture a probability from a point projection.
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def rank_candidates(
     *,
     minimum_ev: float = 0.0,
 ) -> dict[str, Any]:
-    """Rank each market separately; only candidates with traceable quotes qualify."""
+    """Rank markets independently; require exact event, side and line quote match."""
     if minimum_ev < 0:
         raise ValueError("minimum_ev must be nonnegative")
     ranked: dict[str, list[dict[str, Any]]] = {"spread": [], "total": []}
@@ -50,10 +50,20 @@ def rank_candidates(
         if not isinstance(quote, dict) or not quote.get("book") or not quote.get("captured_at"):
             rejected.append({"candidate": candidate, "reason": "missing traceable priced quote"})
             continue
+        try:
+            quote_line = float(quote.get("line"))
+            candidate_line = float(candidate.get("line"))
+        except (TypeError, ValueError):
+            rejected.append({"candidate": candidate, "reason": "candidate or quote line missing/invalid"})
+            continue
+        selection = str(candidate.get("selection", "")).strip()
+        quote_selection = str(quote.get("selection", "")).strip()
         if (quote.get("market") != market or quote.get("odds") is None
-                or quote.get("line") is None or not quote.get("event_id")
-                or str(quote.get("event_id")) != str(candidate.get("event_id", ""))):
-            rejected.append({"candidate": candidate, "reason": "quote does not match candidate market"})
+                or not quote.get("event_id")
+                or str(quote.get("event_id")) != str(candidate.get("event_id", ""))
+                or not selection or selection.casefold() != quote_selection.casefold()
+                or quote_line != candidate_line):
+            rejected.append({"candidate": candidate, "reason": "quote does not match candidate event/market/side/line"})
             continue
         try:
             value = price_value(float(candidate["prob_win"]),

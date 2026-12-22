@@ -7,14 +7,19 @@ from market_value import price_value, rank_candidates
 
 
 def candidate(market, name, prob_win, prob_loss, ev_odds=-110):
+    selection = "Home Team" if market == "spread" else "Over"
+    line = -3.5 if market == "spread" else 145.5
     return {
         "event_id": "game-1",
         "market": market,
         "name": name,
+        "selection": selection,
+        "line": line,
         "prob_win": prob_win,
         "prob_loss": prob_loss,
-        "quote": {"event_id": "game-1", "market": market, "book": "draftkings", "line": -3.5 if market == "spread" else 145.5,
-                  "odds": ev_odds, "captured_at": "2026-12-21T15:00:00Z"},
+        "quote": {"event_id": "game-1", "market": market, "selection": selection,
+                  "book": "draftkings", "line": line, "odds": ev_odds,
+                  "captured_at": "2026-12-21T15:00:00Z"},
     }
 
 
@@ -50,11 +55,22 @@ class MarketValueTests(unittest.TestCase):
 
     def test_quote_for_different_event_is_rejected(self):
         item = candidate("spread", "wrong game", .6, .4)
-        item["event_id"] = "game-1"
         item["quote"]["event_id"] = "game-2"
         result = rank_candidates([item])
         self.assertIsNone(result["top_spread"])
-        self.assertEqual(result["rejected"][0]["reason"], "quote does not match candidate market")
+        self.assertIn("event/market/side/line", result["rejected"][0]["reason"])
+
+    def test_wrong_side_is_rejected(self):
+        item = candidate("total", "wrong side", .6, .4)
+        item["quote"]["selection"] = "Under"
+        result = rank_candidates([item])
+        self.assertIsNone(result["top_total"])
+
+    def test_wrong_line_is_rejected(self):
+        item = candidate("spread", "wrong line", .6, .4)
+        item["quote"]["line"] = -4.5
+        result = rank_candidates([item])
+        self.assertIsNone(result["top_spread"])
 
     def test_nonfinite_probabilities_rejected(self):
         with self.assertRaises(ValueError):
