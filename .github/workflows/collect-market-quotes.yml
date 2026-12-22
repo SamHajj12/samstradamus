@@ -13,7 +13,7 @@ on:
   schedule:
     # UTC schedule covers 11:30 AM and 12:30 PM Eastern year-round;
     # the script skips the extra hour outside those local windows.
-    - cron: "30 15-17 * * *"
+    - cron: "5 15-17 * * *"
 permissions:
   contents: read
 concurrency:
