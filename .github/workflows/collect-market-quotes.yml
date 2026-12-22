@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/collect-market-quotes.yml'
       - 'scripts/inspect_odds_gap_board.py'
+      - 'scripts/validate_odds_gap_quote_coverage.py'
+      - 'models/odds_gap_adapter.py'
+      - 'models/market_quotes.py'
+      - 'scripts/fetch_ncaa_schedule.py'
   workflow_dispatch:
   schedule:
     # UTC schedule covers 11:30 AM and 12:30 PM Eastern year-round;
@@ -25,12 +29,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install HTTP dependency
-        run: python -m pip install --upgrade pip requests
-      - name: Inspect The Odds Gap public assistant board
+      - name: Install public data dependencies
+        run: python -m pip install --upgrade pip pandas pyarrow requests
+      - name: Fetch current NCAA D-I schedule
+        run: python scripts/fetch_ncaa_schedule.py --output data/todays-schedule.json
+      - name: Validate public spread and total quote coverage
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            python scripts/inspect_odds_gap_board.py --only-et-window
+            python scripts/validate_odds_gap_quote_coverage.py --only-et-window
           else
-            python scripts/inspect_odds_gap_board.py
+            python scripts/validate_odds_gap_quote_coverage.py
           fi
