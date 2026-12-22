@@ -104,7 +104,7 @@ def choose_quote(
         except (ValueError, TypeError):
             continue
         age = (current - quote["_captured_dt"]).total_seconds() / 60
-        if (quote["market"] == market and 0 <= age <= max_age_minutes
+        if (quote.get("timestamp_basis") != "retrieved_at_only"\n                and quote["market"] == market and 0 <= age <= max_age_minutes
                 and (event_id is None or quote["event_id"] == str(event_id))
                 and (selection is None or quote["selection"].casefold() == selection.casefold())
                 and (line is None or quote["line"] == float(line))):
