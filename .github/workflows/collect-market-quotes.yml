@@ -21,18 +21,45 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install data dependencies
-        run: python -m pip install --upgrade pip requests
-      - name: Fetch timestamped main-line quotes
+      - name: Install public schedule dependencies
+        run: python -m pip install --upgrade pip numpy pandas pyarrow requests
+      - name: Fetch public NCAA schedule
         env:
-          PYTHONPATH: models
-          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           SLATE_DATE: ${{ inputs.date }}
         run: |
           if [ -n "$SLATE_DATE" ]; then
-            python scripts/fetch_odds_api_quotes.py --date "$SLATE_DATE"
+            python scripts/fetch_ncaa_schedule.py --date "$SLATE_DATE"
           else
-            python scripts/fetch_odds_api_quotes.py
+            python scripts/fetch_ncaa_schedule.py
           fi
-      - name: Publish sanitized coverage summary and remove raw snapshot
-        run: python scripts/summarize_market_quotes.py --delete-input
+      - name: Fetch public ESPN odds (no key or account)
+        env:
+          PYTHONPATH: models
+        run: python scripts/fetch_espn_public_odds.py
+      - name: Publish sanitized coverage summary and delete raw snapshot
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads(Path("data/market-quotes.json").read_text())
+          lines = [
+              f"## ESPN public NCAA odds — {data.get('date_et')} ET",
+              "",
+              f"- Authentication required: {data.get('authentication_required')}",
+              f"- Games requested: {data.get('games_requested')}",
+              f"- Games with quotes: {data.get('games_with_quotes')}",
+              f"- Quote rows: {data.get('quote_count')}",
+              "",
+              "| Provider key | Rows |",
+              "|---|---:|",
+          ]
+          lines += [f"| {book} | {count} |" for book, count in sorted(data.get("book_counts", {}).items())]
+          lines += ["", f"- Fetch errors: {len(data.get('errors', []))}", "",
+                    "Quotes without a sportsbook update timestamp are retrieval-only and cannot qualify for automated wagers."]
+          summary = "\n".join(lines) + "\n"
+          print(summary)
+          if os.environ.get("GITHUB_STEP_SUMMARY"):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as handle:
+                  handle.write(summary)
+          Path("data/market-quotes.json").unlink(missing_ok=True)
+          PY
