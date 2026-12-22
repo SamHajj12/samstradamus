@@ -155,11 +155,14 @@ def parse_espn_scoreboard(payload: dict, teams: pd.DataFrame, today: str,
         venue_obj = competition.get("venue") or {}
         venue = venue_obj.get("fullName")
         neutral = competition.get("neutralSite")
-        rows.append(_make_row(
+        row = _make_row(
             today, home, away, status, f"espn:{event.get('id', '')}",
             "espn_public_scoreboard", neutral if isinstance(neutral, bool) else None,
             venue, event.get("date")
-        ))
+        )
+        row["home_display_name"] = str((home_item.get("team") or {}).get("displayName") or "")
+        row["away_display_name"] = str((away_item.get("team") or {}).get("displayName") or "")
+        rows.append(row)
     return rows
 
 
