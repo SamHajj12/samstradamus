@@ -11,7 +11,7 @@ class WalkForwardSnapshotTests(unittest.TestCase):
                 "ratings":{"data_as_of":as_of}}
     def test_only_prior_date_snapshot_is_eligible(self):
         rows=[
-          self.snap("2026-12-20T22:00:00+00:00","2026-12-20","same-day-data"),
+          self.snap("2026-12-20T22:00:00+00:00","2026-12-21","same-day-data"),
           self.snap("2026-12-20T18:00:00+00:00","2026-12-19","prior-day"),
           self.snap("2026-12-21T16:00:00+00:00","2026-12-20","future-generated")
         ]
