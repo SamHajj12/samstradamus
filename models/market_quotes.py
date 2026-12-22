@@ -14,7 +14,7 @@ BOOK_PRIORITY = {
     "fanduel": 1,
     "betmgm": 2,
     "caesars": 3,
-    "consensus": 4,
+    "consensus": 4,\n    "other": 5,
 }
 
 
