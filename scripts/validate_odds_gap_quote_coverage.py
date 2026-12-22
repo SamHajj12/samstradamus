@@ -5,7 +5,7 @@ Prices are normalized and checked in memory only. The output contains counts,
 source timestamps, and errors, never raw odds or market lines.
 """
 from __future__ import annotations
-import json, os
+import argparse, json, os
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
@@ -27,6 +27,15 @@ def fetch_widget(market):
     return response.json()
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only-et-window",action="store_true")
+    args=parser.parse_args()
+    if args.only_et_window:
+        from zoneinfo import ZoneInfo
+        hour=datetime.now(ZoneInfo("America/New_York")).hour
+        if hour not in (11,12):
+            print(json.dumps({"skipped":True,"reason":"outside 11:30 AM / 12:30 PM ET windows","current_et_hour":hour}))
+            return 0
     schedule_path=ROOT/"data/todays-schedule.json"
     if not schedule_path.exists():
         raise RuntimeError("Current NCAA schedule file is missing")
