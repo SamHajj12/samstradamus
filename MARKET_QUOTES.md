@@ -1,44 +1,53 @@
 # Market quote input contract
 
-Samstradamus evaluates spreads and totals independently. DraftKings is the
-preferred book when its quote is available and fresh, but it is not mandatory.
-Freshness is checked before book priority, so stale DraftKings prices never
-outrank a fresh alternate.
+Samstradamus evaluates spreads and totals independently. DraftKings remains the
+preferred sportsbook when an eligible quote is available, but it is not
+mandatory. Freshness is checked before book priority.
 
-## No-signup public source: ESPN
+## No-signup market-data source
 
-The default quote collector uses ESPN's publicly accessible men's college
-basketball Core API. It requires no account, subscription, API key, or secret.
-The schedule collector already uses ESPN's public scoreboard; the odds collector
-uses each event's public Core API odds collection and resolves provider records.
-See the documented ESPN odds endpoint in the SportsDataverse ESPN Core API
-reference: https://sportsdataverse-py.sportsdataverse.org/docs/mbb/reference/core/game
+The current no-key diagnostic source is [The Odds Gap assistant board](https://theoddsgap.com/assistant/v1/board).
+It is a public, read-only JSON endpoint: no account, subscription, API key, or
+GitHub secret is required. It returns upcoming games and summary-level best
+prices; its response includes a source timestamp and a page link. The free
+board is refreshed hourly.
 
-The public endpoint is undocumented by ESPN and may change, rate-limit, omit
-games, or expose only selected sportsbook providers. It is not a guaranteed
-commercial odds feed. The collector reports coverage and errors instead of
-pretending that missing odds exist. Provider names are preserved; DraftKings,
-FanDuel, BetMGM, Caesars, and other books can be represented when ESPN supplies
-them. No paid odds API, account, subscription, or API key is required.
+The source permits personal betting, research, and model use with attribution,
+and permits publishing derived charts/findings with a link. It does not permit
+republishing raw feeds, reselling data, or using the endpoint as another odds
+product. Samstradamus therefore must not commit, upload, or display the raw odds
+feed. Any derived public model findings using this source must credit
+[The Odds Gap](https://theoddsgap.com/).
 
-## Timestamp discipline
+See the provider's current [API documentation](https://theoddsgap.com/api-docs)
+and [usage policy](https://theoddsgap.com/data). This is a third-party source
+for market prices only; its picks, projections, and betting recommendations
+are never inputs to Samstradamus.
 
-If ESPN's odds record supplies a provider update timestamp, it is preserved as
-`captured_at` with `timestamp_basis=provider_updated_at`. If no provider
-timestamp exists, the collector records the retrieval time but labels it
-`retrieved_at_only`. A retrieval timestamp does not prove the sportsbook
-refreshed its line at that moment. Retrieval-only quotes are excluded from
-automated quote selection until a provider timestamp is available.
+## ESPN odds endpoint limitation
 
-## Quote eligibility
+ESPN remains a public schedule source. Its Core API has a documented odds
+endpoint, but independent NCAA basketball tooling notes that men's college
+basketball commonly returns an empty odds collection because ESPN does not
+carry those lines. Therefore the ESPN Core odds endpoint is not treated as a
+reliable NCAAB market feed. See the [ESPN Core API reference](https://py.sportsdataverse.org/docs/mbb/reference/core/game)
+and the [hoopR implementation note](https://rdrr.io/cran/wehoop/src/R/espn_basketball_event_betting_helpers.R).
 
-A quote must include the event ID, market, selection, book, numeric line,
-American price, and timezone-aware timestamp. Spread quotes identify the team;
-total quotes identify Over or Under. Quotes older than 20 minutes are ineligible.
-The newest eligible quote from the highest-priority available book is selected
-for the exact event, market, side, and line.
+## Diagnostic and quote eligibility
+
+The scheduled workflow makes one low-frequency request at 11:30 AM and one at
+12:30 PM Eastern. The first implementation inspects response schema and NCAAB
+coverage only; it does not retain prices or publish picks. No high-frequency
+polling or bulk export is used.
+
+Before a price can qualify for valuation, Samstradamus must verify:
+- the exact game and team mapping;
+- market, side, line, book, and American price;
+- the source's explicit as_of timestamp and freshness;
+- that the price is a sportsbook price, not a prediction-market quote, unless
+  that market is deliberately supported as a separate market type.
 
 Candidate valuation additionally requires an independently generated,
-defensible model probability and an exact matching quote. Point projections
-alone are not probabilities. If no valid quote or calibrated probability
-exists, the correct output is no wager.
+defensible Samstradamus probability and an exact matching quote. Point
+projections alone are not probabilities. If no valid quote or calibrated
+probability exists, the correct output is no wager.
