@@ -1,5 +1,10 @@
 name: Collect NCAA market quote coverage
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/collect-market-quotes.yml'
+      - 'scripts/inspect_odds_gap_board.py'
   workflow_dispatch:
   schedule:
     # UTC schedule covers 11:30 AM and 12:30 PM Eastern year-round;
