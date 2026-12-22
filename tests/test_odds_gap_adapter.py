@@ -47,6 +47,7 @@ class OddsGapAdapterTests(unittest.TestCase):
         self.assertEqual(report["normalized_quote_sides"],2)
         self.assertEqual(report["fresh_quote_sides"],2)
         self.assertEqual(report["unmatched_matchups"],[])
+        self.assertEqual(report["nearby_schedule_candidates"],[])
         self.assertEqual(report["quotes"][0]["event_id"],"espn:123")
         self.assertEqual(report["quotes"][0]["selection"],"Boston University")
         self.assertEqual(report["quotes"][0]["book"],"draftkings")
