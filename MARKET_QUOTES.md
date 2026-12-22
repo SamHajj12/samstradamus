@@ -66,7 +66,9 @@ The public widget adapter is implemented in `models/odds_gap_adapter.py`.
 It maps the provider's home/away or over/under best-price records to the
 Samstradamus schedule only when both team names match after conservative
 Unicode/punctuation normalization and the scheduled start times are within
-15 minutes. Ambiguous matches are rejected. The provider's `last_updated`
+15 minutes. For ESPN-sourced games, both official NCAA team names and ESPN
+display names are retained as exact aliases, because the public odds widget
+uses ESPN-style mascot names. Ambiguous matches are rejected. The provider's `last_updated`
 timestamp is used as the quote timestamp; retrieval time is never substituted.
 The existing 20-minute freshness check is applied before sportsbook priority.
 The workflow emits coverage counts only and discards normalized quote values

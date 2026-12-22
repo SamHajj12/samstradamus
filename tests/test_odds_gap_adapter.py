@@ -25,6 +25,17 @@ class OddsGapAdapterTests(unittest.TestCase):
         result=match_event(self.payload()["games"][0],SCHEDULE)
         self.assertEqual(result["event_id"],"espn:123")
 
+    def test_matches_espn_display_names_when_canonical_names_differ(self):
+        widget={"home":"Long Beach St 49ers","away":"Portland Pilots",
+                "commence_time":"2026-12-22T22:00:00Z"}
+        schedule=[{
+            "event_id":"espn:456","home_team":"Long Beach State",
+            "away_team":"Portland","home_display_name":"Long Beach St 49ers",
+            "away_display_name":"Portland Pilots",
+            "tip_time_et":"2026-12-22T22:00:00Z","status":"scheduled"
+        }]
+        self.assertEqual(match_event(widget,schedule)["event_id"],"espn:456")
+
     def test_rejects_ambiguous_schedule_match(self):
         duplicate=dict(SCHEDULE[0])
         duplicate["event_id"]="espn:other"
