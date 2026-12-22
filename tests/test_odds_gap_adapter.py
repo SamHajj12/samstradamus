@@ -35,6 +35,7 @@ class OddsGapAdapterTests(unittest.TestCase):
         self.assertEqual(report["schedule_games_matched"],1)
         self.assertEqual(report["normalized_quote_sides"],2)
         self.assertEqual(report["fresh_quote_sides"],2)
+        self.assertEqual(report["unmatched_matchups"],[])
         self.assertEqual(report["quotes"][0]["event_id"],"espn:123")
         self.assertEqual(report["quotes"][0]["selection"],"Boston University")
         self.assertEqual(report["quotes"][0]["book"],"draftkings")
@@ -44,6 +45,7 @@ class OddsGapAdapterTests(unittest.TestCase):
                                        "spread",SCHEDULE,now=NOW)
         self.assertTrue(report["stale"])
         self.assertEqual(report["fresh_quote_sides"],0)
+        self.assertEqual(report["unmatched_matchups"],[])
         self.assertIsNone(choose_exact_widget_quote(
             report,"spread","espn:123","Boston University",-4.5,now=NOW))
 

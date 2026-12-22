@@ -79,6 +79,7 @@ def normalize_widget_quotes(payload: dict, market: str, schedule_rows: list[dict
         raise ValueError("now must include timezone")
     age_minutes = (current.astimezone(timezone.utc) - source_time).total_seconds() / 60
     quotes, matched_games, unmatched_games, invalid_games = [], 0, 0, 0
+    unmatched_matchups = []
     for game in payload["games"]:
         if not isinstance(game, dict):
             invalid_games += 1
@@ -86,6 +87,12 @@ def normalize_widget_quotes(payload: dict, market: str, schedule_rows: list[dict
         event = match_event(game, schedule_rows)
         if event is None:
             unmatched_games += 1
+            if len(unmatched_matchups) < 10:
+                unmatched_matchups.append({
+                    "home": str(game.get("home") or ""),
+                    "away": str(game.get("away") or ""),
+                    "commence_time": game.get("commence_time"),
+                })
             continue
         matched_games += 1
         sides = (("home_best", str(event["home_team"])), ("away_best", str(event["away_team"]))) if market == "spread" else (("over_best", "Over"), ("under_best", "Under"))
@@ -120,6 +127,7 @@ def normalize_widget_quotes(payload: dict, market: str, schedule_rows: list[dict
         "widget_games": len(payload["games"]),
         "schedule_games_matched": matched_games,
         "unmatched_games": unmatched_games,
+        "unmatched_matchups": unmatched_matchups,
         "invalid_quote_sides": invalid_games,
         "normalized_quote_sides": len(quotes),
         "fresh_quote_sides": len(eligible),
