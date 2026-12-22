@@ -37,6 +37,10 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
         self.assertFalse(row["neutral_verified"])
         self.assertIsNone(row["venue"])
 
+    def test_espn_scheduled_status_overrides_zero_score_placeholders(self):
+        self.assertEqual(fetch_ncaa_schedule._status("STATUS_SCHEDULED", "0", "0"), "scheduled")
+        self.assertEqual(fetch_ncaa_schedule._status("STATUS_FINAL", "78", "72"), "final")
+
     def test_team_ids_and_live_status_are_supported(self):
         schedule = pd.DataFrame([{
             "game_date": "2026-12-21", "home": "1", "away": "2",
