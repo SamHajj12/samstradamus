@@ -27,12 +27,14 @@ def _team_key(value: Any) -> str:
 
 def _book_key(value: Any) -> str:
     key = re.sub(r"[^a-z0-9]+", "", str(value or "").casefold())
-    aliases = {
-        "draftkings": "draftkings", "fanduel": "fanduel",
-        "betmgm": "betmgm", "caesars": "caesars",
-        "consensus": "consensus",
-    }
-    return aliases.get(key, "other")
+    for alias, normalized in (
+        ("draftkings", "draftkings"), ("fanduel", "fanduel"),
+        ("betmgm", "betmgm"), ("caesars", "caesars"),
+        ("consensus", "consensus"),
+    ):
+        if key.startswith(alias):
+            return normalized
+    return "other"
 
 def _schedule_start(row: dict) -> datetime:
     value = row.get("tip_time_et") or row.get("commence_time")
