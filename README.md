@@ -14,6 +14,6 @@ A first reproducible Monte Carlo prototype is in [models/totals_model.py](./mode
 
 ## Market data integration
 
-The no-signup market-data diagnostic uses The Odds Gap's public NCAAB spread/total widgets, which require no account, subscription, API key, or GitHub secret. It now matches widget games to the current NCAA schedule using both teams and tip time, and checks the source timestamp against the 20-minute freshness rule. Quote values are processed in memory only; raw odds are not committed, uploaded, or republished. Derived public findings must credit The Odds Gap. The diagnostic is scheduled twice daily at 11:30 AM and 12:30 PM Eastern. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
+The no-signup market-data diagnostic uses The Odds Gap's public NCAAB spread/total widgets, which require no account, subscription, API key, or GitHub secret. It now matches widget games to the current NCAA schedule using both teams and tip time, and checks the source timestamp against the 20-minute freshness rule. Quote values are processed in memory only; raw odds are not committed, uploaded, or republished. Derived public findings must credit The Odds Gap. The diagnostic is scheduled at 11:05 AM and 12:05 PM Eastern, ahead of the 11:30 AM and 12:30 PM model windows. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
 
 Website: https://samhajj12.github.io/samstradamus/
