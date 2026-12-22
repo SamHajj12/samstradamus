@@ -57,7 +57,15 @@ def match_event(widget_game: dict, schedule_rows: list[dict], tolerance_minutes:
     for row in schedule_rows:
         if row.get("status") not in {"scheduled", "in_progress"}:
             continue
-        if _team_key(row.get("home_team")) != home or _team_key(row.get("away_team")) != away:
+        home_aliases = {
+            _team_key(row.get("home_team")),
+            _team_key(row.get("home_display_name")),
+        } - {""}
+        away_aliases = {
+            _team_key(row.get("away_team")),
+            _team_key(row.get("away_display_name")),
+        } - {""}
+        if home not in home_aliases or away not in away_aliases:
             continue
         try:
             delta = abs((_schedule_start(row) - start).total_seconds()) / 60
