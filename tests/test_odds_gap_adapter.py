@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"models"))
-from odds_gap_adapter import match_event, normalize_widget_quotes, choose_exact_widget_quote
+from odds_gap_adapter import match_event, normalize_widget_quotes, choose_exact_widget_quote, _book_key
 
 NOW=datetime(2026,12,22,20,10,tzinfo=timezone.utc)
 SCHEDULE=[{
@@ -65,6 +65,13 @@ class OddsGapAdapterTests(unittest.TestCase):
         report=normalize_widget_quotes(payload,"total",SCHEDULE,now=NOW)
         self.assertEqual(report["normalized_quote_sides"],2)
         self.assertEqual({q["selection"] for q in report["quotes"]},{"Over","Under"})
+
+    def test_sportsbook_display_name_variants(self):
+        self.assertEqual(_book_key("DraftKings Sportsbook"),"draftkings")
+        self.assertEqual(_book_key("FanDuel Sportsbook"),"fanduel")
+        self.assertEqual(_book_key("BetMGM"),"betmgm")
+        self.assertEqual(_book_key("Caesars Sportsbook"),"caesars")
+        self.assertEqual(_book_key("Pinnacle"),"other")
 
     def test_rejects_timezone_free_timestamp(self):
         with self.assertRaises(ValueError):
