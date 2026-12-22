@@ -152,6 +152,8 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["home_team"], "Duke")
         self.assertEqual(rows[0]["away_team"], "North Carolina")
+        self.assertEqual(rows[0]["home_display_name"], "Duke Blue Devils")
+        self.assertEqual(rows[0]["away_display_name"], "North Carolina Tar Heels")
 
     def test_espn_scoreboard_parser_filters_to_d1_and_maps_status(self):
         payload = {"events": [{
