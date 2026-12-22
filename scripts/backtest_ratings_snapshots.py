@@ -168,13 +168,19 @@ def build_backtest(season, snapshots=None):
             continue
         home_name, away_name = names[home_id], names[away_id]
         neutral_value = first.get("neutral_site", first.get("neutral", False))
-        neutral = bool(neutral_value) if isinstance(neutral_value, (bool, np.bool_)) else False
-        venue = first.get("venue") or first.get("venue_name")
+        neutral = bool(neutral_value) if pd.notna(neutral_value) else False
+        venue_value = first.get("venue")
+        if venue_value is None or pd.isna(venue_value) or not str(venue_value).strip():
+            venue_value = first.get("venue_name")
+        venue_verified = (
+            venue_value is not None and pd.notna(venue_value)
+            and bool(str(venue_value).strip()) and not neutral
+        )
         game = {
             "home_team": home_name, "away_team": away_name,
             "neutral": neutral,
             # Venue is not assumed verified unless the schedule explicitly provides one.
-            "home_venue_verified": bool(venue) and not neutral,
+            "home_venue_verified": venue_verified,
         }
         try:
             projection = project_game(game, snapshot["ratings"])
