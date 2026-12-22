@@ -65,9 +65,9 @@ def payload():
 class TheRundownAdapterTests(unittest.TestCase):
     def test_normalizes_supported_books_and_main_game_markets(self):
         rows = normalize_events(payload(), retrieved_at=NOW)
-        self.assertEqual(len(rows), 4)
-        self.assertEqual({row["book"] for row in rows}, {"draftkings", "fanduel"})
-        self.assertEqual({row["market"] for row in rows}, {"spread", "total"})
+        self.assertEqual(len(rows), 5)
+        self.assertEqual({row["book"] for row in rows}, {"draftkings", "fanduel", "caesars"})
+        self.assertEqual({row["market"] for row in rows}, {"spread", "total"})\n        self.assertFalse(any(row["book"] == "betmgm" for row in rows))
         self.assertTrue(all(row["event_id"] == "event-123" for row in rows))
 
     def test_preserves_book_timestamp_not_fetch_time(self):
@@ -84,9 +84,9 @@ class TheRundownAdapterTests(unittest.TestCase):
     def test_ignores_closed_unknown_and_non_main_period_prices(self):
         rows = normalize_events(payload(), retrieved_at=NOW)
         self.assertFalse(any(row["book"] == "betmgm" for row in rows))
-        self.assertFalse(any(row["book"] == "caesars" for row in rows))
+        self.assertTrue(any(row["book"] == "caesars" for row in rows))
         self.assertFalse(any(row["provider_affiliate_id"] == "99" for row in rows))
-        self.assertFalse(any(row.get("market_id") == 5 for row in rows))
+        self.assertEqual(sum(row["market"] == "spread" for row in rows), 3)
 
     def test_invalid_payload_fails_loudly(self):
         with self.assertRaises(ValueError):

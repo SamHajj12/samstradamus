@@ -35,7 +35,7 @@ def fetch_quotes(date: str, api_key: str, *, session=requests, affiliates: str =
         "affiliate_ids": affiliates,
         "main_line": "true",
         "hide_closed": "true",
-        "offset": str(eastern_offset_minutes(now)),
+        "offset": str(eastern_offset_minutes(local_date)),
     }
     response = session.get(
         f"{API_BASE}/sports/{SPORT_ID}/events/{date}",
