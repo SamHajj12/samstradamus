@@ -11,7 +11,7 @@ on:
     # a timezone-aware step below skips the extra seasonal hour.
     - cron: "30 15-17 * * *"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: ncaa-daily-slate-report
   cancel-in-progress: false
@@ -56,6 +56,26 @@ jobs:
         env:
           PYTHONPATH: models
         run: python scripts/run_slate_analysis.py data/todays-schedule.json --output data/slate-analysis.json
+      - name: Archive timestamped pregame baseline report
+        if: steps.run_window.outputs.run == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from pathlib import Path
+          report = json.loads(Path("data/slate-analysis.json").read_text(encoding="utf-8"))
+          captured = datetime.fromisoformat(report["generated_at_utc"])
+          stamp = captured.strftime("%Y%m%dT%H%M%SZ")
+          archive = Path("data/slate-history") / f"{report['date']}_{stamp}.json"
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          archive.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          print(f"Archived {archive}")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/slate-history/
+          git commit -m "Archive timestamped NCAA slate baseline"
+          git push
       - name: Upload schedule and analysis reports
         if: steps.run_window.outputs.run == 'true'
         uses: actions/upload-artifact@v4
