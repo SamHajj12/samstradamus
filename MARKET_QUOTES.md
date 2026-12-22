@@ -37,12 +37,15 @@ and the [hoopR implementation note](https://rdrr.io/cran/wehoop/src/R/espn_baske
 
 ## Diagnostic and quote eligibility
 
-The scheduled workflow checks the assistant board plus the NCAAB spread and
-total widgets at 11:30 AM and 12:30 PM Eastern. It records coverage, timestamps,
-and field names only; it does not retain prices or publish picks. The widget
-endpoint is limited to 10 games per market per request, so coverage is not
-assumed to include the full slate. No high-frequency polling or bulk export is
-used.
+The scheduled workflow fetches the current public NCAA D-I schedule, then
+checks the NCAAB spread and total widgets at 11:30 AM and 12:30 PM Eastern.
+Quote values are normalized and evaluated in memory only. A quote must match
+both teams and scheduled start time (within 15 minutes), and the source's
+explicit last_updated timestamp must be no more than 20 minutes old. The
+workflow records only counts, timestamps, and coverage diagnostics; raw prices
+are not printed, committed, uploaded, or published. The widget endpoint is
+limited to 10 games per market per request, so coverage is not assumed to
+include the full slate. No high-frequency polling or bulk export is used.
 
 Before a price can qualify for valuation, Samstradamus must verify:
 - the exact game and team mapping;
@@ -55,3 +58,16 @@ Candidate valuation additionally requires an independently generated,
 defensible Samstradamus probability and an exact matching quote. Point
 projections alone are not probabilities. If no valid quote or calibrated
 probability exists, the correct output is no wager.
+
+
+## Quote-to-schedule matching
+
+The public widget adapter is implemented in `models/odds_gap_adapter.py`.
+It maps the provider's home/away or over/under best-price records to the
+Samstradamus schedule only when both team names match after conservative
+Unicode/punctuation normalization and the scheduled start times are within
+15 minutes. Ambiguous matches are rejected. The provider's `last_updated`
+timestamp is used as the quote timestamp; retrieval time is never substituted.
+The existing 20-minute freshness check is applied before sportsbook priority.
+The workflow emits coverage counts only and discards normalized quote values
+after validation. It does not yet make picks or publish prices.
