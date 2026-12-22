@@ -38,7 +38,9 @@ and the [hoopR implementation note](https://rdrr.io/cran/wehoop/src/R/espn_baske
 ## Diagnostic and quote eligibility
 
 The scheduled workflow fetches the current public NCAA D-I schedule, then
-checks the NCAAB spread and total widgets at 11:30 AM and 12:30 PM Eastern.
+checks the NCAAB spread and total widgets at 11:05 AM and 12:05 PM Eastern,
+shortly after the provider's hourly refresh and ahead of the 11:30 AM / 12:30 PM
+model windows.
 Quote values are normalized and evaluated in memory only. A quote must match
 both teams and scheduled start time (within 15 minutes), and the source's
 explicit last_updated timestamp must be no more than 20 minutes old. The
