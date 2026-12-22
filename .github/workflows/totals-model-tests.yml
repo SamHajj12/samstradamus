@@ -1,7 +1,7 @@
 name: Test totals model
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, "integration/**"]
   pull_request:
     branches: [main, master]
 jobs:
