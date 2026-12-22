@@ -14,6 +14,6 @@ A first reproducible Monte Carlo prototype is in [models/totals_model.py](./mode
 
 ## Market data integration
 
-The primary public-site odds adapter uses The Odds API V4 for timestamped NCAAB spreads and totals. Configure the `THE_ODDS_API_KEY` GitHub Actions secret to run the manual [Collect NCAA market quotes](./.github/workflows/collect-market-quotes.yml) workflow. DraftKings is preferred, with fresh FanDuel, BetMGM, or Caesars quotes accepted when available. The workflow publishes only coverage counts and deletes its temporary raw snapshot. It does not publish picks or create probabilities. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
+The market collector uses ESPN's publicly accessible NCAA basketball odds endpoints. It requires no account, subscription, API key, or GitHub secret. It records provider/book coverage and preserves provider update timestamps when available; retrieval-only timestamps are not treated as proof of a current book price and are ineligible for automated wagers. DraftKings is preferred but not required. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
 
 Website: https://samhajj12.github.io/samstradamus/
