@@ -34,4 +34,9 @@ jobs:
       - name: Fetch current NCAA D-I schedule
         run: python scripts/fetch_ncaa_schedule.py --output data/todays-schedule.json
       - name: Validate public spread and total quote coverage
-        run: python scripts/validate_odds_gap_quote_coverage.py
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python scripts/validate_odds_gap_quote_coverage.py --only-et-window
+          else
+            python scripts/validate_odds_gap_quote_coverage.py
+          fi
