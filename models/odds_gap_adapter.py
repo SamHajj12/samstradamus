@@ -25,6 +25,25 @@ def _team_key(value: Any) -> str:
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]+", "", text.casefold())
 
+def _team_alias_matches(widget_name: Any, schedule_name: Any) -> bool:
+    """Allow a schedule name plus a short mascot suffix; do not use fuzzy substrings."""
+    def tokens(value):
+        text = unicodedata.normalize("NFKD", str(value or ""))
+        text = "".join(ch for ch in text if not unicodedata.combining(ch))
+        words = re.findall(r"[a-z0-9]+", text.casefold())
+        return ["state" if word == "st" else word for word in words]
+    widget = tokens(widget_name)
+    schedule = tokens(schedule_name)
+    if not widget or not schedule:
+        return False
+    if widget == schedule:
+        return True
+    return (
+        len(widget) > len(schedule)
+        and len(widget) - len(schedule) <= 3
+        and widget[:len(schedule)] == schedule
+    )
+
 def _book_key(value: Any) -> str:
     key = re.sub(r"[^a-z0-9]+", "", str(value or "").casefold())
     for alias, normalized in (
@@ -57,15 +76,11 @@ def match_event(widget_game: dict, schedule_rows: list[dict], tolerance_minutes:
     for row in schedule_rows:
         if row.get("status") not in {"scheduled", "in_progress"}:
             continue
-        home_aliases = {
-            _team_key(row.get("home_team")),
-            _team_key(row.get("home_display_name")),
-        } - {""}
-        away_aliases = {
-            _team_key(row.get("away_team")),
-            _team_key(row.get("away_display_name")),
-        } - {""}
-        if home not in home_aliases or away not in away_aliases:
+        home_matches = any(_team_alias_matches(widget_game.get("home"), row.get(key))
+                           for key in ("home_team", "home_display_name"))
+        away_matches = any(_team_alias_matches(widget_game.get("away"), row.get(key))
+                           for key in ("away_team", "away_display_name"))
+        if not home_matches or not away_matches:
             continue
         try:
             delta = abs((_schedule_start(row) - start).total_seconds()) / 60
