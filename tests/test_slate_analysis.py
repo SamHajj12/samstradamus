@@ -31,6 +31,7 @@ class SlateAnalysisTests(unittest.TestCase):
         self.assertEqual(report["projected_games"], 1)
         self.assertEqual(report["schedule_observations"], 2)
         self.assertEqual(len(report["games"]), 1)
+        self.assertEqual(report["generated_at_utc"], "2026-12-21T17:00:00+00:00")
 
     def test_missing_rating_team_reported_not_silently_dropped(self):
         row = dict(ROW, away_team="Missing Team")
