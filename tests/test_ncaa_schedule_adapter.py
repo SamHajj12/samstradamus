@@ -101,6 +101,37 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
 
 
 
+
+    def test_fetch_espn_today_passes_alias_crosswalk_to_bridge(self):
+        original_get = fetch_ncaa_schedule.requests.get
+        original_bridge = fetch_ncaa_schedule.build_espn_ncaa_bridge
+        original_parse = fetch_ncaa_schedule.parse_espn_scoreboard
+        seen = {}
+        class Response:
+            def raise_for_status(self):
+                pass
+            def json(self):
+                return {"events": []}
+        try:
+            fetch_ncaa_schedule.requests.get = lambda *args, **kwargs: Response()
+            def bridge(teams, aliases, season):
+                seen["aliases"] = aliases
+                seen["season"] = season
+                return {}
+            fetch_ncaa_schedule.build_espn_ncaa_bridge = bridge
+            fetch_ncaa_schedule.parse_espn_scoreboard = lambda payload, teams, today, bridge: []
+            aliases = pd.DataFrame([{"season": "2026-27", "ncaa_team_id": "1", "espn_team_id": "150"}])
+            rows, diagnostics = fetch_ncaa_schedule.fetch_espn_today(
+                self.teams, "2026-12-22", aliases
+            )
+            self.assertEqual(rows, [])
+            self.assertIs(seen["aliases"], aliases)
+            self.assertEqual(seen["season"], 2027)
+        finally:
+            fetch_ncaa_schedule.requests.get = original_get
+            fetch_ncaa_schedule.build_espn_ncaa_bridge = original_bridge
+            fetch_ncaa_schedule.parse_espn_scoreboard = original_parse
+
     def test_espn_ids_bridge_to_season_ncaa_team_ids(self):
         crosswalk = pd.DataFrame([
             {"season": "2026-27", "ncaa_team_id": "1", "espn_team_id": 150},
