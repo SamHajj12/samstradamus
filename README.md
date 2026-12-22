@@ -14,6 +14,6 @@ A first reproducible Monte Carlo prototype is in [models/totals_model.py](./mode
 
 ## Market data integration
 
-The market collector uses ESPN's publicly accessible NCAA basketball odds endpoints. It requires no account, subscription, API key, or GitHub secret. It records provider/book coverage and preserves provider update timestamps when available; retrieval-only timestamps are not treated as proof of a current book price and are ineligible for automated wagers. DraftKings is preferred but not required. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
+The no-signup market-data diagnostic uses The Odds Gap's public assistant board, which requires no account, subscription, API key, or GitHub secret. It is a summary-level best-price feed for model research, not a source of picks or projections. Raw odds are not committed, uploaded, or republished; derived public findings must credit The Odds Gap. The diagnostic is scheduled twice daily at 11:30 AM and 12:30 PM Eastern. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
 
 Website: https://samhajj12.github.io/samstradamus/
