@@ -115,11 +115,12 @@ def fetch_espn_schedule(season):
     return pd.read_parquet(io.BytesIO(response.content), engine="pyarrow")
 
 
-def _metric_block(rows):
+def _metric_block(rows, total_prediction_key="predicted_total",
+                  margin_prediction_key="predicted_margin"):
     if not rows:
         return None
-    total_errors = [r["predicted_total"] - r["actual_total"] for r in rows]
-    margin_errors = [r["predicted_margin"] - r["actual_margin"] for r in rows]
+    total_errors = [r[total_prediction_key] - r["actual_total"] for r in rows]
+    margin_errors = [r[margin_prediction_key] - r["actual_margin"] for r in rows]
     return {
         "games": len(rows),
         "total_mae_points": round(float(np.mean(np.abs(total_errors))), 3),
@@ -127,6 +128,33 @@ def _metric_block(rows):
         "spread_margin_mae_points": round(float(np.mean(np.abs(margin_errors))), 3),
         "home_margin_bias_points": round(float(np.mean(margin_errors)), 3),
     }
+
+
+def apply_walk_forward_bias_adjustment(rows, min_history_games=60, min_history_dates=3):
+    """Correct only using completed, earlier-date projection errors; never same-day outcomes."""
+    adjusted = [dict(row) for row in rows]
+    for row in adjusted:
+        prior = [candidate for candidate in adjusted if candidate["date"] < row["date"]]
+        prior_dates = sorted({candidate["date"] for candidate in prior})
+        if len(prior) < min_history_games or len(prior_dates) < min_history_dates:
+            row["bias_adjusted_total"] = None
+            row["bias_adjusted_margin"] = None
+            row["bias_training_games"] = 0
+            row["bias_training_through"] = None
+            continue
+        total_bias = float(np.mean([
+            candidate["predicted_total"] - candidate["actual_total"] for candidate in prior
+        ]))
+        margin_bias = float(np.mean([
+            candidate["predicted_margin"] - candidate["actual_margin"] for candidate in prior
+        ]))
+        row["bias_adjusted_total"] = round(row["predicted_total"] - total_bias, 3)
+        row["bias_adjusted_margin"] = round(row["predicted_margin"] - margin_bias, 3)
+        row["bias_training_games"] = len(prior)
+        row["bias_training_through"] = prior_dates[-1]
+        row["bias_training_total_error"] = round(total_bias, 3)
+        row["bias_training_margin_error"] = round(margin_bias, 3)
+    return adjusted
 
 
 def build_backtest(season, snapshots=None):
@@ -262,6 +290,15 @@ def build_backtest(season, snapshots=None):
     daily = {}
     for game_date in sorted({row["date"] for row in scored}):
         daily[game_date] = _metric_block([row for row in scored if row["date"] == game_date])
+    bias_adjusted = apply_walk_forward_bias_adjustment(scored)
+    adjusted_rows = [row for row in bias_adjusted if row["bias_adjusted_total"] is not None]
+    adjusted_daily = {}
+    for game_date in sorted({row["date"] for row in adjusted_rows}):
+        adjusted_daily[game_date] = _metric_block(
+            [row for row in adjusted_rows if row["date"] == game_date],
+            total_prediction_key="bias_adjusted_total",
+            margin_prediction_key="bias_adjusted_margin",
+        )
     return {
         "schema_version": 1,
         "season": season,
@@ -275,8 +312,17 @@ def build_backtest(season, snapshots=None):
         "espn_schedule_fetch_error": espn_schedule_error,
         "overall_metrics": _metric_block(scored),
         "daily_metrics": daily,
+        "walk_forward_bias_adjusted_metrics": _metric_block(
+            adjusted_rows, total_prediction_key="bias_adjusted_total",
+            margin_prediction_key="bias_adjusted_margin",
+        ),
+        "bias_adjusted_daily_metrics": adjusted_daily,
+        "bias_adjustment_coverage": {
+            "games": len(adjusted_rows), "dates": len(adjusted_daily),
+            "minimum_prior_games": 60, "minimum_prior_dates": 3,
+        },
         "exclusions": dict(exclusions),
-        "predictions": scored,
+        "predictions": bias_adjusted,
         "validation_warning": (
             "Projection-only validation. No sportsbook prices, market baselines, probabilities, "
             "or wagers are evaluated. Home-court advantage is applied only where the historical "
@@ -298,6 +344,8 @@ def main():
         "games_scored": report["games_scored"],
         "game_dates_scored": report["game_dates_scored"],
         "overall_metrics": report["overall_metrics"],
+        "walk_forward_bias_adjusted_metrics": report["walk_forward_bias_adjusted_metrics"],
+        "bias_adjustment_coverage": report["bias_adjustment_coverage"],
         "exclusions": report["exclusions"],
     }, indent=2))
 
