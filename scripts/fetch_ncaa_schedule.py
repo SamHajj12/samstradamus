@@ -208,7 +208,7 @@ def fetch_espn_today(teams: pd.DataFrame, today: str,
     response.raise_for_status()
     payload = response.json()
     season = int(today[:4]) + (int(today[5:7]) >= 7)
-    bridge = build_espn_ncaa_bridge(teams, crosswalk, season) if crosswalk is not None else {}
+    bridge = build_espn_ncaa_bridge(teams, aliases, season) if aliases is not None else {}
     rows = parse_espn_scoreboard(payload, teams, today, bridge)
     return rows, {
         "espn_events_returned": len(payload.get("events", [])),
