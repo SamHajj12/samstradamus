@@ -19,6 +19,8 @@ import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / "models"))
 BASE = "https://raw.githubusercontent.com/sportsdataverse/ncaa-mbb-hoops-data/main/mbb"
 ET = ZoneInfo("America/New_York")
 USER_AGENT = "Samstradamus-walk-forward-backtest/1.0"
