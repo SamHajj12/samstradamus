@@ -14,6 +14,6 @@ A first reproducible Monte Carlo prototype is in [models/totals_model.py](./mode
 
 ## Market data integration
 
-An optional TheRundown V2 adapter fetches timestamped main-game spreads and totals from supported books. Configure the `THERUNDOWN_API_KEY` GitHub Actions secret to run the manual [Collect NCAA market quotes](./.github/workflows/collect-market-quotes.yml) workflow. The initial free-tier request scope is DraftKings, FanDuel, and BetMGM; the adapter emits the common Samstradamus quote schema. It does not publish picks or create probabilities. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
+The primary public-site odds adapter uses The Odds API V4 for timestamped NCAAB spreads and totals. Configure the `THE_ODDS_API_KEY` GitHub Actions secret to run the manual [Collect NCAA market quotes](./.github/workflows/collect-market-quotes.yml) workflow. DraftKings is preferred, with fresh FanDuel, BetMGM, or Caesars quotes accepted when available. The workflow publishes only coverage counts and deletes its temporary raw snapshot. It does not publish picks or create probabilities. See [MARKET_QUOTES.md](./MARKET_QUOTES.md).
 
 Website: https://samhajj12.github.io/samstradamus/
