@@ -88,6 +88,7 @@ def normalize_widget_quotes(payload: dict, market: str, schedule_rows: list[dict
     age_minutes = (current.astimezone(timezone.utc) - source_time).total_seconds() / 60
     quotes, matched_games, unmatched_games, invalid_games = [], 0, 0, 0
     unmatched_matchups = []
+    nearby_schedule_candidates = []
     for game in payload["games"]:
         if not isinstance(game, dict):
             invalid_games += 1
@@ -101,6 +102,31 @@ def normalize_widget_quotes(payload: dict, market: str, schedule_rows: list[dict
                     "away": str(game.get("away") or ""),
                     "commence_time": game.get("commence_time"),
                 })
+                try:
+                    widget_start = _widget_start(game)
+                    nearby = []
+                    for candidate in schedule_rows:
+                        try:
+                            delta = abs((_schedule_start(candidate) - widget_start).total_seconds()) / 60
+                        except (TypeError, ValueError):
+                            continue
+                        if delta <= 120:
+                            nearby.append({
+                                "home_team": candidate.get("home_team"),
+                                "away_team": candidate.get("away_team"),
+                                "home_display_name": candidate.get("home_display_name"),
+                                "away_display_name": candidate.get("away_display_name"),
+                                "tip_time": candidate.get("tip_time_et") or candidate.get("commence_time"),
+                                "status": candidate.get("status"),
+                                "start_delta_minutes": round(delta, 1),
+                            })
+                    nearby_schedule_candidates.append({
+                        "widget_home": str(game.get("home") or ""),
+                        "widget_away": str(game.get("away") or ""),
+                        "candidates": sorted(nearby, key=lambda item: item["start_delta_minutes"])[:3],
+                    })
+                except (TypeError, ValueError):
+                    pass
             continue
         matched_games += 1
         sides = (("home_best", str(event["home_team"])), ("away_best", str(event["away_team"]))) if market == "spread" else (("over_best", "Over"), ("under_best", "Under"))
@@ -136,6 +162,7 @@ def normalize_widget_quotes(payload: dict, market: str, schedule_rows: list[dict
         "schedule_games_matched": matched_games,
         "unmatched_games": unmatched_games,
         "unmatched_matchups": unmatched_matchups,
+        "nearby_schedule_candidates": nearby_schedule_candidates,
         "invalid_quote_sides": invalid_games,
         "normalized_quote_sides": len(quotes),
         "fresh_quote_sides": len(eligible),
