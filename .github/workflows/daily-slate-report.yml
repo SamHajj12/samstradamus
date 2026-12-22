@@ -6,6 +6,10 @@ on:
         description: Eastern date (YYYY-MM-DD); defaults to today
         required: false
         type: string
+  schedule:
+    # UTC covers both 11:30 AM and 12:30 PM Eastern year-round;
+    # a timezone-aware step below skips the extra seasonal hour.
+    - cron: "30 15-17 * * *"
 permissions:
   contents: read
 concurrency:
@@ -21,9 +25,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check Eastern report window
+        id: run_window
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          hour = datetime.now(ZoneInfo("America/New_York")).hour
+          print(f"run={'true' if hour in (11, 12) else 'false'}")
+          PY
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install public data dependencies
+        if: steps.run_window.outputs.run == 'true'
         run: python -m pip install --upgrade pip numpy pandas pyarrow requests
       - name: Fetch public NCAA schedule
+        if: steps.run_window.outputs.run == 'true'
         env:
           SLATE_DATE: ${{ inputs.date }}
         run: |
@@ -33,10 +52,12 @@ jobs:
             python scripts/fetch_ncaa_schedule.py
           fi
       - name: Build full-slate baseline report
+        if: steps.run_window.outputs.run == 'true'
         env:
           PYTHONPATH: models
         run: python scripts/run_slate_analysis.py data/todays-schedule.json --output data/slate-analysis.json
       - name: Upload schedule and analysis reports
+        if: steps.run_window.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ncaa-daily-slate-report
