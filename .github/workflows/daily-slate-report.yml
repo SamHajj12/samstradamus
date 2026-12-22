@@ -56,7 +56,7 @@ jobs:
         env:
           PYTHONPATH: models
         run: python scripts/run_slate_analysis.py data/todays-schedule.json --output data/slate-analysis.json
-      - name: Archive timestamped pregame baseline report
+      - name: Archive timestamped baseline report
         if: steps.run_window.outputs.run == 'true'
         run: |
           python - <<'PY'
@@ -68,7 +68,7 @@ jobs:
           stamp = captured.strftime("%Y%m%dT%H%M%SZ")
           archive = Path("data/slate-history") / f"{report['date']}_{stamp}.json"
           archive.parent.mkdir(parents=True, exist_ok=True)
-          archive.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          archive.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           print(f"Archived {archive}")
           PY
           git config user.name "github-actions[bot]"
