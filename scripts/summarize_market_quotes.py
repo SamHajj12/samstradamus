@@ -46,7 +46,7 @@ def build_summary(payload: dict, *, now: datetime | None = None) -> str:
         "| Book | Quote rows |",
         "|---|---:|",
     ]
-    lines.extend(f"| {book} | {count} |" for book, count in sorted(books.items()))
+    labels = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "caesars": "Caesars", "consensus": "Consensus"}\n    lines.extend(f"| {labels.get(book, book)} | {count} |" for book, count in sorted(books.items()))
     lines.extend(["", "| Market | Quote rows |", "|---|---:|"])
     lines.extend(f"| {market} | {count} |" for market, count in sorted(markets.items()))
     lines.extend([
