@@ -1,5 +1,12 @@
 name: NCAA ratings walk-forward backtest
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/cbb-team-ratings.json'
+      - 'models/game_projection.py'
+      - 'scripts/backtest_ratings_snapshots.py'
+      - '.github/workflows/ratings-walk-forward-backtest.yml'
   workflow_dispatch:
   schedule:
     - cron: "0 18 * * 0"
