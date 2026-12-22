@@ -214,7 +214,7 @@ def fetch_espn_today(teams: pd.DataFrame, today: str,
         "espn_events_returned": len(payload.get("events", [])),
         "espn_d1_games_matched": len(rows),
         "espn_id_bridge_rows": len(bridge),
-        "espn_crosswalk_rows_loaded": len(crosswalk) if crosswalk is not None else 0,
+        "espn_crosswalk_rows_loaded": len(aliases) if aliases is not None else 0,
         "espn_source": ESPN_SCOREBOARD,
     }
 
