@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0, str(ROOT / "models"))
 BASE = "https://raw.githubusercontent.com/sportsdataverse/ncaa-mbb-hoops-data/main/mbb"
+ESPN_SCHEDULE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_schedules/mbb_schedule_{season}.parquet"
 ET = ZoneInfo("America/New_York")
 USER_AGENT = "Samstradamus-walk-forward-backtest/1.0"
 
@@ -42,18 +43,35 @@ def _date_string(value):
     return parsed.date().isoformat()
 
 
-def select_pregame_snapshot(snapshots, game_date):
-    """Latest snapshot whose data cutoff and generation date precede game date."""
+def _game_start_utc(value):
+    parsed = pd.to_datetime(value, errors="coerce")
+    if pd.isna(parsed):
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.tz_localize(ET)
+    return parsed.tz_convert("UTC").to_pydatetime()
+
+
+def select_pregame_snapshot(snapshots, game_date, game_start=None):
+    """Select the latest ratings file proven to predate tip; fall back to prior ET date."""
     target = date.fromisoformat(str(game_date)[:10])
+    tip_utc = _game_start_utc(game_start) if game_start is not None else None
     eligible = []
     for item in snapshots:
         ratings = item["ratings"]
         data_as_of = ratings.get("data_as_of")
-        generated = item["generated_at"].astimezone(ET).date()
-        if not data_as_of or str(data_as_of)[:10] >= target.isoformat():
+        if not data_as_of:
             continue
-        if generated >= target:
-            continue
+        data_date = date.fromisoformat(str(data_as_of)[:10])
+        generated = item["generated_at"]
+        if tip_utc is not None:
+            # A same-day data cutoff is safe only if the snapshot itself predates tip.
+            if data_date > target or generated >= tip_utc:
+                continue
+        else:
+            # Without a trustworthy tip time, require a strictly prior-day snapshot.
+            if data_date >= target or generated.astimezone(ET).date() >= target:
+                continue
         eligible.append(item)
     return max(eligible, key=lambda x: x["generated_at"]) if eligible else None
 
@@ -85,6 +103,15 @@ def fetch_parquet(path):
     response.raise_for_status()
     if not response.content:
         raise RuntimeError(f"Empty SportsDataverse response: {path}")
+    return pd.read_parquet(io.BytesIO(response.content), engine="pyarrow")
+
+
+def fetch_espn_schedule(season):
+    url = ESPN_SCHEDULE.format(season=season)
+    response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=90)
+    response.raise_for_status()
+    if not response.content:
+        raise RuntimeError("Empty ESPN schedule response")
     return pd.read_parquet(io.BytesIO(response.content), engine="pyarrow")
 
 
@@ -144,6 +171,32 @@ def build_backtest(season, snapshots=None):
     schedule = schedule.dropna(subset=["game_date_et"]).drop_duplicates("contest_id")
     games = games.merge(schedule, on="contest_id", how="inner", validate="many_to_one")
 
+    # The NCAA schedule archive has dates but no reliable historical tip times or venue flags.
+    # Join ESPN's public schedule only to obtain historical game start, neutral-site and venue metadata.
+    espn_schedule_error = None
+    espn_schedule_games_matched = 0
+    if "espn_game_id" in games.columns:
+        try:
+            espn_schedule = fetch_espn_schedule(season)
+            required_espn = {"id", "game_date_time", "time_valid", "neutral_site", "venue_full_name"}
+            missing_espn = required_espn - set(espn_schedule.columns)
+            if missing_espn:
+                raise RuntimeError(f"ESPN schedule schema missing columns: {sorted(missing_espn)}")
+            espn_schedule["id"] = espn_schedule["id"].astype(str).str.strip()
+            espn_schedule = espn_schedule.drop_duplicates("id")
+            espn_schedule["game_date_time"] = pd.to_datetime(espn_schedule["game_date_time"], errors="coerce")
+            espn_schedule.loc[~espn_schedule["time_valid"].fillna(False).astype(bool), "game_date_time"] = pd.NaT
+            games["espn_game_id"] = games["espn_game_id"].astype(str).str.strip()
+            games = games.merge(
+                espn_schedule[["id", "game_date_time", "neutral_site", "venue_full_name"]],
+                left_on="espn_game_id", right_on="id", how="left", validate="many_to_one"
+            ).drop(columns=["id"])
+            espn_schedule_games_matched = int(
+                games.groupby("contest_id")["game_date_time"].first().notna().sum()
+            )
+        except Exception as exc:
+            espn_schedule_error = f"{type(exc).__name__}: {exc}"
+
     # Exactly two D-I team rows per contest; home/away IDs come from the game record.
     row_counts = games.groupby("contest_id").size()
     valid_ids = set(row_counts[row_counts == 2].index)
@@ -156,7 +209,8 @@ def build_backtest(season, snapshots=None):
     for contest_id, group in games.groupby("contest_id", sort=False):
         first = group.iloc[0]
         game_date = first["game_date_et"]
-        snapshot = select_pregame_snapshot(snapshots, game_date)
+        game_start = first.get("game_date_time")
+        snapshot = select_pregame_snapshot(snapshots, game_date, game_start=game_start)
         if snapshot is None:
             exclusions["no_pregame_ratings_snapshot"] += 1
             continue
@@ -167,14 +221,13 @@ def build_backtest(season, snapshots=None):
             exclusions["home_away_team_rows_unresolved"] += 1
             continue
         home_name, away_name = names[home_id], names[away_id]
-        neutral_value = first.get("neutral_site", first.get("neutral", False))
-        neutral = bool(neutral_value) if pd.notna(neutral_value) else False
-        venue_value = first.get("venue")
-        if venue_value is None or pd.isna(venue_value) or not str(venue_value).strip():
-            venue_value = first.get("venue_name")
+        neutral_value = first.get("neutral_site")
+        neutral_known = neutral_value is not None and pd.notna(neutral_value)
+        neutral = bool(neutral_value) if neutral_known else False
+        venue_value = first.get("venue_full_name")
         venue_verified = (
             venue_value is not None and pd.notna(venue_value)
-            and bool(str(venue_value).strip()) and not neutral
+            and bool(str(venue_value).strip()) and neutral_known and not neutral
         )
         game = {
             "home_team": home_name, "away_team": away_name,
@@ -213,11 +266,13 @@ def build_backtest(season, snapshots=None):
         "schema_version": 1,
         "season": season,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "method": "Walk-forward ratings snapshots: for each game date, use only the latest committed ratings snapshot generated before that ET date and with data_as_of earlier than the game date.",
+        "method": "Walk-forward ratings snapshots: use the latest committed ratings file generated before verified ESPN tip time, with data_as_of no later than the game date; if tip time is unavailable, require a strictly prior-ET-date snapshot.",
         "games_scored": len(scored),
         "game_dates_scored": sorted(daily),
         "snapshot_versions_available": len(snapshots),
         "snapshot_versions_used": len(set(snapshots_used.values())),
+        "espn_schedule_games_matched": espn_schedule_games_matched,
+        "espn_schedule_fetch_error": espn_schedule_error,
         "overall_metrics": _metric_block(scored),
         "daily_metrics": daily,
         "exclusions": dict(exclusions),
