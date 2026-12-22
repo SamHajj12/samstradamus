@@ -30,11 +30,21 @@ class OddsGapAdapterTests(unittest.TestCase):
                 "commence_time":"2026-12-22T22:00:00Z"}
         schedule=[{
             "event_id":"espn:456","home_team":"Long Beach State",
-            "away_team":"Portland","home_display_name":"Long Beach St 49ers",
+            "away_team":"Portland","home_display_name":"Long Beach State Beach",
             "away_display_name":"Portland Pilots",
             "tip_time_et":"2026-12-22T22:00:00Z","status":"scheduled"
         }]
         self.assertEqual(match_event(widget,schedule)["event_id"],"espn:456")
+
+    def test_mascot_suffix_and_state_abbreviation_are_supported(self):
+        widget={"home":"Michigan St Spartans","away":"Oakland Golden Grizzlies",
+                "commence_time":"2026-12-22T23:00:00Z"}
+        schedule=[{
+            "event_id":"espn:789","home_team":"Michigan St.",
+            "away_team":"Oakland","tip_time_et":"2026-12-22T23:00:00Z",
+            "status":"scheduled"
+        }]
+        self.assertEqual(match_event(widget,schedule)["event_id"],"espn:789")
 
     def test_rejects_ambiguous_schedule_match(self):
         duplicate=dict(SCHEDULE[0])
