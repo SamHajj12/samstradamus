@@ -46,6 +46,36 @@ class OddsGapAdapterTests(unittest.TestCase):
         }]
         self.assertEqual(match_event(widget,schedule)["event_id"],"espn:789")
 
+    def test_explicit_little_rock_and_fort_wayne_widget_aliases(self):
+        schedule = [
+            {
+                "event_id": "espn:little-rock",
+                "home_team": "Memphis",
+                "away_team": "Little Rock",
+                "tip_time_et": "2026-12-23T01:00:00Z",
+                "status": "scheduled",
+            },
+            {
+                "event_id": "espn:fort-wayne",
+                "home_team": "Wisconsin",
+                "away_team": "Purdue Fort Wayne",
+                "tip_time_et": "2026-12-23T01:00:00Z",
+                "status": "scheduled",
+            },
+        ]
+        little_rock = {
+            "home": "Memphis Tigers",
+            "away": "Arkansas-Little Rock Trojans",
+            "commence_time": "2026-12-23T01:00:00Z",
+        }
+        fort_wayne = {
+            "home": "Wisconsin Badgers",
+            "away": "Fort Wayne Mastodons",
+            "commence_time": "2026-12-23T01:00:00Z",
+        }
+        self.assertEqual(match_event(little_rock, schedule)["event_id"], "espn:little-rock")
+        self.assertEqual(match_event(fort_wayne, schedule)["event_id"], "espn:fort-wayne")
+
     def test_rejects_ambiguous_schedule_match(self):
         duplicate=dict(SCHEDULE[0])
         duplicate["event_id"]="espn:other"
