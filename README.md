@@ -179,3 +179,25 @@ every observation `SHADOW_ONLY_NOT_ACTIONABLE`. It does not rank official
 picks, calculate probabilities or expected value, or write to either picks
 ledger. Observations must be matched to verified final outcomes before they
 can contribute to a historical evaluation.
+
+
+## Daily input-quality audit
+
+The daily slate workflow also runs `scripts/audit_daily_inputs.py` and uploads
+`data/input-quality-audit.json`. It checks ratings snapshot age, per-source
+manifest timestamps, scheduled-team rating coverage, timezone-aware tip times,
+schedule conflicts, and whether neutral-site metadata was explicitly supplied.
+Its overall status is PASS / PARTIAL / BLOCKED, with per-gate findings and
+affected games. Missing neutral-site metadata is marked UNKNOWN rather than
+silently assumed to be a home game. The audit is diagnostic and does not
+change projections or create picks; PASS is not a claim of model accuracy or
+betting edge.
+
+Run locally with:
+
+```bash
+python scripts/audit_daily_inputs.py \
+  --schedule data/todays-schedule.json \
+  --ratings data/cbb-team-ratings.json \
+  --output data/input-quality-audit.json
+```
