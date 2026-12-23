@@ -42,11 +42,13 @@ game-level projection failures rather than silently dropping them.
 
 The report includes PASS / PARTIAL / BLOCKED stage gates for schedule,
 ratings, projections, spread quotes, total quotes, injuries, candidate ranking,
-ledger review, and publication. The existing Odds Gap coverage workflow is
-diagnostic-only and discards quote values; it is not treated as an exact
-full-slate sportsbook-price feed. Until exact prices and defensible calibrated
-probabilities are connected, candidate ranking, ledger review, and publication
-remain BLOCKED. This diagnostic never creates official picks.
+ledger review, and publication. The existing Odds Gap coverage workflow is diagnostic-only. A separate live
+watchlist uses fresh widget quotes in memory, but the provider is capped at ten
+games per market and reports best prices at a sportsbook-consensus line; it is
+not treated as an exact full-slate sportsbook-price feed. Until complete exact
+prices and defensible calibrated probabilities are connected, candidate
+ranking, ledger review, and publication remain BLOCKED. This diagnostic never
+creates official picks.
 
 Run locally with:
 
