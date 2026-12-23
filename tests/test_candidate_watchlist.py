@@ -78,6 +78,7 @@ def test_naive_now_is_rejected():
 def test_away_spread_uses_away_side_projection():
     item = quote()
     item["selection"] = "Away"
+    item["line"] = 3.5
     report = build_projection_watchlist([game()], [item], now=NOW)
     assert report["candidates"][0]["projection_gap_points"] == -1.5
 
