@@ -30,3 +30,114 @@ Website: https://samhajj12.github.io/samstradamus/
 ## Forecast archive and backtesting
 
 Completed-game scores are archived separately under `data/slate-results/`. The daily results workflow refreshes `data/slate-backtest-latest.json` by matching those scores to timestamped forecasts in `data/slate-history/`. Only forecasts explicitly verified as captured before tip count toward accuracy metrics; missing tip times and in-progress captures are excluded. The report measures baseline point-forecast accuracy only, not betting edges or calibrated probabilities.
+
+
+## Integrated daily pipeline diagnostic
+
+The daily slate workflow also runs `scripts/run_daily_pipeline.py` and uploads
+`data/daily-pipeline-report.json` alongside the baseline report. It reconciles
+the supplied schedule rows, validates the ratings snapshot date, projects
+eligible games in deterministic batches of no more than ten, and records
+game-level projection failures rather than silently dropping them.
+
+The report includes PASS / PARTIAL / BLOCKED stage gates for schedule,
+ratings, projections, spread quotes, total quotes, injuries, candidate ranking,
+ledger review, and publication. The existing Odds Gap coverage workflow is diagnostic-only. A separate live
+watchlist uses fresh widget quotes in memory, but the provider is capped at ten
+games per market and reports best prices at a sportsbook-consensus line; it is
+not treated as an exact full-slate sportsbook-price feed. Until complete exact
+prices and defensible calibrated probabilities are connected, candidate
+ranking, ledger review, and publication remain BLOCKED. This diagnostic never
+creates official picks.
+
+Run locally with:
+
+```bash
+python scripts/run_daily_pipeline.py \
+  --schedule data/todays-schedule.json \
+  --ratings data/cbb-team-ratings.json \
+  --output data/daily-pipeline-report.json \
+  --batch-size 10
+```
+
+
+## Research-only market watchlist
+
+The next-stage quote matcher is available in
+`models/candidate_watchlist.py` and can be run with
+`scripts/run_market_watchlist.py` when an exact quote snapshot is supplied.
+The input JSON must contain a `quotes` array. Each quote must include a
+unique quote ID, game date and teams, market type (`spread` or `total`),
+sportsbook, line, American price, and timezone-aware capture timestamp.
+Spread lines use the home-team handicap convention (for example, a home
+favorite is a negative line).
+
+The matcher rejects stale, future-dated, duplicate, invalid, and unmatched
+quotes. It ranks only by absolute point difference between the unvalidated
+baseline projection and the supplied line. American prices are validated but
+not written to the output. This is a research watchlist—not a probability
+model, expected-value calculation, betting recommendation, or official-pick
+generator.
+
+Example:
+
+```bash
+python scripts/run_market_watchlist.py \\
+  --games data/daily-pipeline-report.json \\
+  --quotes data/market-quotes.json \\
+  --output data/market-watchlist-report.json
+```
+
+
+## Probability calibration and release gate
+
+A separate chronological calibration evaluator is now available in
+`models/probability_calibration.py`. It accepts archived probabilities that
+were recorded before the event, splits them by capture time, fits Platt scaling
+on the earlier training period, and evaluates the later holdout period using
+Brier score, log loss, and 10-bin expected calibration error. It rejects
+duplicate event/market/selection records, timezone-free timestamps, invalid
+probabilities, and non-binary outcomes.
+
+The default release minimum is 200 training records and 100 holdout records.
+Calibration is released only if all three holdout metrics are no worse than the
+raw model. A passing single split is still not production certification:
+rolling-season and market-segment checks are required. The current repository
+does not yet contain a verified probability/outcome archive, so the daily
+pipeline's `probabilities_calibrated` gate remains BLOCKED.
+
+To assess a verified archive, place records in
+`data/probability-history.json` using a top-level `records` array. Each
+record requires `event_id`, `market`, `selection`, `captured_at_utc`,
+`probability`, and binary `outcome`. Then run:
+
+```bash
+python scripts/assess_probability_calibration.py
+```
+
+The output is a diagnostic report. It does not create picks. Do not populate
+the archive with postgame or reconstructed probabilities; only genuinely
+captured pregame predictions and verified final outcomes qualify.
+
+
+## Live market watchlist (partial coverage only)
+
+The daily slate workflow now attempts
+`scripts/run_live_market_watchlist.py` after baseline projections. It fetches
+The Odds Gap's public NCAAB spread and total widgets, uses the provider's
+source-updated timestamp, and requires an unambiguous team-and-tip-time match
+to the current NCAA schedule. It compares each eligible side/line with the
+corresponding baseline projection and writes only derived point-gap diagnostics
+and coverage counts. Raw American prices and market lines are processed in
+memory and are not written to the report.
+
+This is **not a complete sportsbook board**: the public widget is limited to
+10 games per market and returns best prices at the sportsbook-consensus line.
+The report explicitly marks coverage as
+`PARTIAL_WIDGET_LIMIT_10`; it never claims that the whole slate has been
+priced. See [The Odds Gap](https://theoddsgap.com/) for source attribution and
+the [market quote contract](./MARKET_QUOTES.md).
+
+The market watchlist is non-actionable. It does not calculate probabilities or
+expected value, and it does not create official picks. The daily workflow
+continues even if the external widget is unavailable.

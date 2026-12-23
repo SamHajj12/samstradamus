@@ -56,6 +56,13 @@ jobs:
         env:
           PYTHONPATH: models
         run: python scripts/run_slate_analysis.py data/todays-schedule.json --output data/slate-analysis.json
+      - name: Build stage-gated integrated pipeline report
+        if: steps.run_window.outputs.run == 'true'
+        run: python scripts/run_daily_pipeline.py --schedule data/todays-schedule.json --ratings data/cbb-team-ratings.json --output data/daily-pipeline-report.json --batch-size 10
+      - name: Build research-only live market watchlist
+        if: steps.run_window.outputs.run == 'true'
+        continue-on-error: true
+        run: python scripts/run_live_market_watchlist.py --schedule data/todays-schedule.json --projections data/daily-pipeline-report.json --output data/market-watchlist-report.json
       - name: Archive timestamped baseline report
         if: steps.run_window.outputs.run == 'true'
         run: |
@@ -84,5 +91,7 @@ jobs:
           path: |
             data/todays-schedule.json
             data/slate-analysis.json
-          if-no-files-found: error
+            data/daily-pipeline-report.json
+            data/market-watchlist-report.json
+          if-no-files-found: warn
           retention-days: 14
