@@ -76,13 +76,18 @@ jobs:
           import json
           from datetime import datetime
           from pathlib import Path
-          report = json.loads(Path("data/slate-analysis.json").read_text(encoding="utf-8"))
-          captured = datetime.fromisoformat(report["generated_at_utc"])
-          stamp = captured.strftime("%Y%m%dT%H%M%SZ")
-          archive = Path("data/slate-history") / f"{report['date']}_{stamp}.json"
-          archive.parent.mkdir(parents=True, exist_ok=True)
-          archive.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-          print(f"Archived {archive}")
+          for source, directory in (
+              ("data/slate-analysis.json", "data/slate-history"),
+              ("data/daily-pipeline-report.json", "data/pipeline-history"),
+              ("data/shadow-candidate-report.json", "data/shadow-history"),
+          ):
+              report = json.loads(Path(source).read_text(encoding="utf-8"))
+              captured = datetime.fromisoformat(report["generated_at_utc"])
+              stamp = captured.strftime("%Y%m%dT%H%M%SZ")
+              archive = Path(directory) / f"{report['date']}_{stamp}.json"
+              archive.parent.mkdir(parents=True, exist_ok=True)
+              archive.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+              print(f"Archived {archive}")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
