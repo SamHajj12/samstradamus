@@ -49,7 +49,7 @@ def main() -> None:
         raise ValueError("schedule payload is missing its date")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / f"{result['date']}.json"
-    output.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"date": result["date"], "completed_games": result["completed_games"],
                       "output": str(output)}, indent=2))
 
