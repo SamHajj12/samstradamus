@@ -66,6 +66,9 @@ jobs:
       - name: Build published-pick provenance report
         if: steps.run_window.outputs.run == 'true'
         run: python scripts/build_pick_provenance.py --ledger data/bets.json --output data/pick-provenance-latest.json
+      - name: Build non-actionable shadow candidate report
+        if: steps.run_window.outputs.run == 'true'
+        run: python scripts/build_shadow_candidate_report.py --pipeline data/daily-pipeline-report.json --watchlist data/market-watchlist-report.json --output data/shadow-candidate-report.json
       - name: Archive timestamped baseline report
         if: steps.run_window.outputs.run == 'true'
         run: |
@@ -83,8 +86,8 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/slate-history/ data/pick-provenance-latest.json
-          git commit -m "Archive NCAA slate and pick provenance"
+          git add data/slate-history/ data/pipeline-history/ data/shadow-history/ data/pick-provenance-latest.json data/shadow-candidate-report.json
+          git commit -m "Archive daily pipeline and shadow observations"
           git push
       - name: Upload schedule and analysis reports
         if: steps.run_window.outputs.run == 'true'
@@ -97,5 +100,6 @@ jobs:
             data/daily-pipeline-report.json
             data/market-watchlist-report.json
             data/pick-provenance-latest.json
+            data/shadow-candidate-report.json
           if-no-files-found: warn
           retention-days: 14
