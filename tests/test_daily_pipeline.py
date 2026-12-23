@@ -113,3 +113,21 @@ def test_capture_time_is_verified_against_tip_and_live_status():
     assert by_home["Home Unknown"]["capture_status"] == "tip_time_missing"
     assert by_home["Home Live"]["captured_before_tip"] is False
     assert by_home["Home Live"]["capture_status"] == "already_in_progress"
+
+def test_input_quality_is_embedded_without_suppressing_research_projections():
+    report = build_pipeline_report(
+        {"source": "test_feed", "coverage_status": "current_scoreboard_rows_present",
+         "rows": [row("Home", "Away")]},
+        ratings(["Home", "Away"]),
+        now=NOW,
+    )
+    assert report["input_quality"]["report_type"] == "daily_input_quality_audit"
+    assert report["input_quality"]["overall_status"] == "PARTIAL"
+    assert report["gates"]["input_quality"]["status"] == "PARTIAL"
+    # Missing source-manifest provenance is visible, but point projections
+    # remain available as research diagnostics rather than being hidden.
+    assert report["projected_games"] == 1
+    assert report["gates"]["projections_completed"]["status"] == "PASS"
+    assert "Research-only" in report["projection_scope"]
+    assert report["official_picks_created"] is False
+

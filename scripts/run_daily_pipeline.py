@@ -16,12 +16,16 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = ROOT / "models"
+SCRIPTS_DIR = ROOT / "scripts"
 import sys
 if str(MODELS_DIR) not in sys.path:
     sys.path.insert(0, str(MODELS_DIR))
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
 
 from game_projection import project_game
 from schedule_reconcile import reconcile_schedules
+from audit_daily_inputs import audit_inputs
 
 
 def _gate(status: str, detail: str, **counts: Any) -> dict[str, Any]:
@@ -115,6 +119,9 @@ def build_pipeline_report(
             "unprojected": len(batch) - batch_projected,
         })
 
+    input_quality = audit_inputs(schedule_payload, ratings, now=current)
+    input_quality_status = input_quality["overall_status"]
+
     coverage = schedule_payload.get("coverage_status")
     if not rows or not eligible:
         schedule_gate = _gate("BLOCKED", "No eligible current-date D-I games were reconciled.",
@@ -148,6 +155,7 @@ def build_pipeline_report(
                                 unprojected_games=len(unprojected))
 
     gates = {
+        "input_quality": _gate(input_quality_status, "Combined schedule, ratings, source-manifest, tip-time, and neutral-site input audit. See input_quality for gate-level findings."),
         "schedule_reconciled": schedule_gate,
         "ratings_validated": ratings_gate,
         "projections_completed": projection_gate,
@@ -181,6 +189,8 @@ def build_pipeline_report(
         "batch_size": batch_size,
         "batches": batches,
         "games": projected,
+        "input_quality": input_quality,
+        "projection_scope": "Research-only point projections. Input-quality findings are surfaced separately and do not certify betting readiness or silently suppress diagnostic projections.",
         "gates": gates,
         "official_picks_created": False,
         "raw_odds_retained": False,
