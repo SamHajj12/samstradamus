@@ -38,6 +38,26 @@ def _team_alias_matches(widget_name: Any, schedule_name: Any) -> bool:
         return False
     if widget == schedule:
         return True
+
+    # Explicit public-widget/schedule naming variants. Keep these narrowly
+    # scoped rather than introducing fuzzy substring matching.
+    alias_groups = (
+        (["arkansas", "little", "rock"], ["little", "rock"]),
+        (["purdue", "fort", "wayne"], ["fort", "wayne"]),
+    )
+    for left, right in alias_groups:
+        variants = (left, right)
+        widget_matches = any(
+            len(widget) >= len(alias) and widget[:len(alias)] == alias
+            for alias in variants
+        )
+        schedule_matches = any(
+            len(schedule) >= len(alias) and schedule[:len(alias)] == alias
+            for alias in variants
+        )
+        if widget_matches and schedule_matches:
+            return True
+
     return (
         len(widget) > len(schedule)
         and len(widget) - len(schedule) <= 3
