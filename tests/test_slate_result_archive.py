@@ -87,6 +87,35 @@ class SlateResultArchiveTests(unittest.TestCase):
             self.assertEqual(report["evaluation"]["games_scored"], 1)
             self.assertEqual(report["evaluation"]["metrics"]["total_mae_points"], 0.0)
 
+    def test_later_post_tip_snapshot_does_not_replace_verified_pregame(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            forecasts, results = root / "forecasts", root / "results"
+            forecasts.mkdir()
+            results.mkdir()
+            for name, captured, verified, home, away in [
+                ("pregame.json", "2026-12-21T16:30:00+00:00", True, 80, 70),
+                ("posttip.json", "2026-12-21T19:30:00+00:00", False, 65, 80),
+            ]:
+                (forecasts / name).write_text(json.dumps({
+                    "date": "2026-12-21", "generated_at_utc": captured,
+                    "games": [{"home_team": "Duke", "away_team": "UNC",
+                               "captured_before_tip": verified,
+                               "projected_home_points": home,
+                               "projected_away_points": away}],
+                }))
+            (results / "2026-12-21.json").write_text(json.dumps({
+                "date": "2026-12-21",
+                "games": [{"date": "2026-12-21", "home_team": "Duke", "away_team": "UNC",
+                           "actual_home_points": 80, "actual_away_points": 70}],
+            }))
+            report = evaluate_archive(forecasts, results)
+            self.assertEqual(report["matched_forecast_result_pairs"], 2)
+            self.assertEqual(report["unique_games_matched"], 1)
+            self.assertEqual(report["unverified_forecast_pairs_excluded"], 1)
+            self.assertEqual(report["evaluation"]["games_scored"], 1)
+            self.assertEqual(report["evaluation"]["metrics"]["total_mae_points"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
