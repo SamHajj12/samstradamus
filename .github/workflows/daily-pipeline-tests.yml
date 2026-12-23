@@ -5,6 +5,7 @@ on:
     branches:
       - feature/integrated-daily-pipeline
       - feature/pick-provenance-pipeline
+      - feature/archive-shadow-pipeline-observations
   pull_request:
     paths:
       - "scripts/run_daily_pipeline.py"
@@ -23,6 +24,7 @@ on:
       - "models/odds_gap_adapter.py"
       - "tests/test_odds_gap_adapter.py"
       - ".github/workflows/daily-pipeline-tests.yml"
+      - ".github/workflows/daily-slate-report.yml"
 
 permissions:
   contents: read
