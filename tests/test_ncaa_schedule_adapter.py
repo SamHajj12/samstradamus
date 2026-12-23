@@ -41,6 +41,14 @@ class NcaaScheduleAdapterTests(unittest.TestCase):
         self.assertEqual(fetch_ncaa_schedule._status("STATUS_SCHEDULED", "0", "0"), "scheduled")
         self.assertEqual(fetch_ncaa_schedule._status("STATUS_FINAL", "78", "72"), "final")
 
+    def test_completed_schedule_rows_preserve_final_scores(self):
+        rows = build_today_rows(self.schedule, self.teams, "2026-12-21")
+        final = rows[1]
+        self.assertEqual(final["status"], "final")
+        self.assertEqual(final["actual_home_points"], 80.0)
+        self.assertEqual(final["actual_away_points"], 70.0)
+        self.assertIsNone(rows[0]["actual_home_points"])
+
     def test_team_ids_and_live_status_are_supported(self):
         schedule = pd.DataFrame([{
             "game_date": "2026-12-21", "home": "1", "away": "2",
