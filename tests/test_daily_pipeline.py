@@ -73,6 +73,7 @@ def test_market_and_publication_gates_stay_blocked_without_integrations():
     )
     assert report["gates"]["spread_quotes_matched"]["status"] == "BLOCKED"
     assert report["gates"]["total_quotes_matched"]["status"] == "BLOCKED"
+    assert report["gates"]["probabilities_calibrated"]["status"] == "BLOCKED"
     assert report["gates"]["candidates_ranked"]["status"] == "BLOCKED"
     assert report["gates"]["publication_verified"]["status"] == "BLOCKED"
     assert report["official_picks_created"] is False
