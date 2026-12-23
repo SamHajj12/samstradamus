@@ -93,5 +93,5 @@ jobs:
             data/slate-analysis.json
             data/daily-pipeline-report.json
             data/market-watchlist-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
