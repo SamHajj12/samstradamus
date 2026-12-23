@@ -47,15 +47,18 @@ jobs:
       - name: Archive verified completed scores
         if: steps.date.outputs.run == 'true'
         run: python scripts/archive_slate_results.py data/results-schedule.json
-      - name: Evaluate verified pregame forecasts
+      - name: Evaluate verified pregame baseline forecasts
         if: steps.date.outputs.run == 'true'
         run: python scripts/evaluate_slate_archive.py
+      - name: Evaluate verified pregame integrated pipeline forecasts
+        if: steps.date.outputs.run == 'true'
+        run: python scripts/evaluate_pipeline_archive.py
       - name: Commit result archive and evaluation
         if: steps.date.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/slate-results/ data/slate-backtest-latest.json
+          git add data/slate-results/ data/slate-backtest-latest.json data/pipeline-backtest-latest.json
           if git diff --cached --quiet; then
             echo "No result or evaluation changes to commit."
           else
