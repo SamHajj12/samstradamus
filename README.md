@@ -26,3 +26,7 @@ time. These projections remain explicitly unvalidated and do not create
 official picks or ledger entries.
 
 Website: https://samhajj12.github.io/samstradamus/
+
+## Forecast archive and backtesting
+
+Completed-game scores are archived separately under `data/slate-results/`. The daily results workflow refreshes `data/slate-backtest-latest.json` by matching those scores to timestamped forecasts in `data/slate-history/`. Only forecasts explicitly verified as captured before tip count toward accuracy metrics; missing tip times and in-progress captures are excluded. The report measures baseline point-forecast accuracy only, not betting edges or calibrated probabilities.
