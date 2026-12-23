@@ -57,3 +57,31 @@ python scripts/run_daily_pipeline.py \
   --output data/daily-pipeline-report.json \
   --batch-size 10
 ```
+
+
+## Research-only market watchlist
+
+The next-stage quote matcher is available in
+`models/candidate_watchlist.py` and can be run with
+`scripts/run_market_watchlist.py` when an exact quote snapshot is supplied.
+The input JSON must contain a `quotes` array. Each quote must include a
+unique quote ID, game date and teams, market type (`spread` or `total`),
+sportsbook, line, American price, and timezone-aware capture timestamp.
+Spread lines use the home-team handicap convention (for example, a home
+favorite is a negative line).
+
+The matcher rejects stale, future-dated, duplicate, invalid, and unmatched
+quotes. It ranks only by absolute point difference between the unvalidated
+baseline projection and the supplied line. American prices are validated but
+not written to the output. This is a research watchlist—not a probability
+model, expected-value calculation, betting recommendation, or official-pick
+generator.
+
+Example:
+
+```bash
+python scripts/run_market_watchlist.py \\
+  --games data/daily-pipeline-report.json \\
+  --quotes data/market-quotes.json \\
+  --output data/market-watchlist-report.json
+```
