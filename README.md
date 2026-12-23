@@ -141,3 +141,30 @@ the [market quote contract](./MARKET_QUOTES.md).
 The market watchlist is non-actionable. It does not calculate probabilities or
 expected value, and it does not create official picks. The daily workflow
 continues even if the external widget is unavailable.
+
+
+## Published-pick provenance
+
+The daily slate workflow builds `data/pick-provenance-latest.json` from the
+official college basketball ledger. A pick is labeled traceable only when it
+includes a model version, source report ID, timezone-aware capture timestamp,
+market snapshot ID, and projection payload. Older rows are retained and labeled
+`legacy_unverified`; the report does not infer their model version.
+
+The public site labels ledger entries with their recorded model version or
+`Legacy · source unverified`. This is provenance disclosure, not a claim that
+a traceable model is validated. The daily pipeline does not auto-publish
+official picks: exact market coverage, verified availability, and released
+calibrated probabilities remain prerequisites for any future automated
+selection path.
+
+## Daily shadow candidate observations
+
+The daily workflow also writes `data/shadow-candidate-report.json` and
+uploads it with the slate artifacts. It preserves research-only projection-gap
+observations from the capped public market watchlist, records the market
+coverage timestamps and the release gates that remain blocked, and labels
+every observation `SHADOW_ONLY_NOT_ACTIONABLE`. It does not rank official
+picks, calculate probabilities or expected value, or write to either picks
+ledger. Observations must be matched to verified final outcomes before they
+can contribute to a historical evaluation.
