@@ -116,3 +116,26 @@ python scripts/assess_probability_calibration.py
 The output is a diagnostic report. It does not create picks. Do not populate
 the archive with postgame or reconstructed probabilities; only genuinely
 captured pregame predictions and verified final outcomes qualify.
+
+
+## Live market watchlist (partial coverage only)
+
+The daily slate workflow now attempts
+`scripts/run_live_market_watchlist.py` after baseline projections. It fetches
+The Odds Gap's public NCAAB spread and total widgets, uses the provider's
+source-updated timestamp, and requires an unambiguous team-and-tip-time match
+to the current NCAA schedule. It compares each eligible side/line with the
+corresponding baseline projection and writes only derived point-gap diagnostics
+and coverage counts. Raw American prices and market lines are processed in
+memory and are not written to the report.
+
+This is **not a complete sportsbook board**: the public widget is limited to
+10 games per market and returns best prices at the sportsbook-consensus line.
+The report explicitly marks coverage as
+`PARTIAL_WIDGET_LIMIT_10`; it never claims that the whole slate has been
+priced. See [The Odds Gap](https://theoddsgap.com/) for source attribution and
+the [market quote contract](./MARKET_QUOTES.md).
+
+The market watchlist is non-actionable. It does not calculate probabilities or
+expected value, and it does not create official picks. The daily workflow
+continues even if the external widget is unavailable.
