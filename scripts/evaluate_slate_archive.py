@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 import sys
 from typing import Any
@@ -10,6 +11,20 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "models"))
 from backtest_metrics import evaluate_predictions
+
+
+def _capture_time(report: dict[str, Any], path: Path) -> datetime:
+    value = report.get("generated_at_utc")
+    if value:
+        try:
+            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if parsed.tzinfo is not None:
+                return parsed
+        except ValueError:
+            pass
+    # Older snapshots may lack the metadata. Filename ordering is a
+    # deterministic fallback, but cannot establish an actual capture time.
+    return datetime.min
 
 
 def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
@@ -24,16 +39,20 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
                 results[key].get("actual_home_points") != game.get("actual_home_points")
                 or results[key].get("actual_away_points") != game.get("actual_away_points")
             ):
-                # Conflicting final scores are never silently resolved.
                 results[key] = {"conflict": True}
             elif key not in results:
                 results[key] = game
 
-    rows = []
+    # A game can have multiple scheduled snapshots (e.g. 11:30 and 12:30).
+    # Score only its latest archived snapshot that was verified pregame, so
+    # the same final result does not receive duplicate weight in the metrics.
+    selected: dict[tuple[str, str, str], tuple[datetime, dict[str, Any]]] = {}
     matched = 0
     conflicts = 0
-    for path in sorted(forecast_dir.glob("*.json")):
+    forecast_files = sorted(forecast_dir.glob("*.json"))
+    for path in forecast_files:
         report = json.loads(path.read_text(encoding="utf-8"))
+        captured_at = _capture_time(report, path)
         for game in report.get("games", []):
             key = (str(report.get("date", game.get("date", "")))[:10],
                    str(game.get("home_team", "")).strip().casefold(),
@@ -45,7 +64,7 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
                 conflicts += 1
                 continue
             matched += 1
-            rows.append({
+            row = {
                 "captured_before_tip": game.get("captured_before_tip"),
                 "predicted_home_points": game.get("projected_home_points"),
                 "predicted_away_points": game.get("projected_away_points"),
@@ -53,13 +72,18 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
                 "actual_away_points": result.get("actual_away_points"),
                 "date": key[0], "home_team": game.get("home_team"),
                 "away_team": game.get("away_team"), "forecast_file": path.name,
-            })
-    evaluation = evaluate_predictions(rows)
+            }
+            previous = selected.get(key)
+            if previous is None or captured_at >= previous[0]:
+                selected[key] = (captured_at, row)
+
+    evaluation = evaluate_predictions([entry[1] for entry in selected.values()])
     return {
         "schema_version": 1,
-        "forecast_files": len(list(forecast_dir.glob("*.json"))),
+        "forecast_files": len(forecast_files),
         "result_files": len(list(result_dir.glob("*.json"))),
         "matched_forecast_result_pairs": matched,
+        "unique_games_matched": len(selected),
         "conflicting_result_pairs_excluded": conflicts,
         "evaluation": evaluation,
         "warning": (
@@ -82,6 +106,7 @@ def main() -> None:
         "forecast_files": report["forecast_files"],
         "result_files": report["result_files"],
         "matched_forecast_result_pairs": report["matched_forecast_result_pairs"],
+        "unique_games_matched": report["unique_games_matched"],
         "games_scored": report["evaluation"]["games_scored"],
         "metrics": report["evaluation"]["metrics"],
     }, indent=2))
