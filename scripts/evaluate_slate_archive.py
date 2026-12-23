@@ -20,10 +20,13 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
             key = (str(game.get("date", payload.get("date", "")))[:10],
                    str(game.get("home_team", "")).strip().casefold(),
                    str(game.get("away_team", "")).strip().casefold())
-            if key in results and results[key] != game:
+            if key in results and (
+                results[key].get("actual_home_points") != game.get("actual_home_points")
+                or results[key].get("actual_away_points") != game.get("actual_away_points")
+            ):
                 # Conflicting final scores are never silently resolved.
                 results[key] = {"conflict": True}
-            else:
+            elif key not in results:
                 results[key] = game
 
     rows = []
