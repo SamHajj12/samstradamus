@@ -1,0 +1,25 @@
+name: Daily pipeline tests
+
+on:
+  push:
+    branches:
+      - feature/integrated-daily-pipeline
+  pull_request:
+    paths:
+      - "scripts/run_daily_pipeline.py"
+      - "tests/test_daily_pipeline.py"
+      - ".github/workflows/daily-pipeline-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run daily pipeline tests
+        run: python -m pytest -q tests/test_daily_pipeline.py
