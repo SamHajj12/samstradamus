@@ -1,0 +1,87 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from scripts.run_daily_pipeline import build_pipeline_report
+
+
+NOW = datetime(2026, 12, 23, 11, 0, tzinfo=ZoneInfo("America/New_York"))
+
+
+def row(home, away):
+    return {
+        "date": "2026-12-23",
+        "home_team": home,
+        "away_team": away,
+        "gender": "men",
+        "division": "D-I",
+        "status": "scheduled",
+        "tip_time_et": None,
+    }
+
+
+def ratings(teams):
+    return {
+        "data_as_of": "2026-12-23",
+        "method": {"national_average": 100, "estimated_home_advantage_points_per_100": 2.5},
+        "teams": [
+            {
+                "team": name,
+                "adj_off": 110,
+                "adj_def": 95,
+                "recent5_off": 108,
+                "recent5_def": 97,
+                "adj_tempo": 68,
+            }
+            for name in teams
+        ],
+    }
+
+
+def test_projects_all_games_in_batches_of_at_most_ten():
+    games = [row(f"Home {i}", f"Away {i}") for i in range(11)]
+    team_names = [name for i in range(11) for name in (f"Home {i}", f"Away {i}")]
+    report = build_pipeline_report(
+        {"source": "test_feed", "coverage_status": "current_scoreboard_rows_present", "rows": games},
+        ratings(team_names),
+        now=NOW,
+    )
+    assert report["eligible_games"] == 11
+    assert report["projected_games"] == 11
+    assert [batch["games"] for batch in report["batches"]] == [10, 1]
+    assert report["gates"]["projections_completed"]["status"] == "PASS"
+
+
+def test_missing_team_rating_is_reported_not_dropped():
+    report = build_pipeline_report(
+        {"source": "test_feed", "coverage_status": "archive_rows_only",
+         "rows": [row("Home", "Away")]},
+        ratings(["Home"]),
+        now=NOW,
+    )
+    assert report["eligible_games"] == 1
+    assert report["projected_games"] == 0
+    assert report["unprojected_games"][0]["home_team"] == "Home"
+    assert report["gates"]["projections_completed"]["status"] == "BLOCKED"
+
+
+def test_market_and_publication_gates_stay_blocked_without_integrations():
+    report = build_pipeline_report(
+        {"source": "test_feed", "coverage_status": "current_scoreboard_rows_present",
+         "rows": [row("Home", "Away")]},
+        ratings(["Home", "Away"]),
+        now=NOW,
+    )
+    assert report["gates"]["spread_quotes_matched"]["status"] == "BLOCKED"
+    assert report["gates"]["total_quotes_matched"]["status"] == "BLOCKED"
+    assert report["gates"]["candidates_ranked"]["status"] == "BLOCKED"
+    assert report["gates"]["publication_verified"]["status"] == "BLOCKED"
+    assert report["official_picks_created"] is False
+
+
+def test_batch_size_above_ten_is_rejected():
+    try:
+        build_pipeline_report({"rows": []}, {}, now=NOW, batch_size=11)
+    except ValueError as exc:
+        assert "between 1 and 10" in str(exc)
+    else:
+        raise AssertionError("batch_size above ten should fail")
