@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - feature/integrated-daily-pipeline
+      - feature/pick-provenance-pipeline
   pull_request:
     paths:
       - "scripts/run_daily_pipeline.py"
+      - "scripts/build_pick_provenance.py"
+      - "tests/test_pick_provenance.py"
       - "scripts/run_market_watchlist.py"
       - "models/candidate_watchlist.py"
       - "models/probability_calibration.py"
@@ -37,4 +40,4 @@ jobs:
       - name: Compile pipeline modules
         run: python -m compileall -q models scripts
       - name: Run daily pipeline tests
-        run: python -m pytest -q tests/test_daily_pipeline.py tests/test_candidate_watchlist.py tests/test_probability_calibration.py tests/test_odds_gap_adapter.py
+        run: python -m pytest -q tests/test_daily_pipeline.py tests/test_candidate_watchlist.py tests/test_probability_calibration.py tests/test_odds_gap_adapter.py tests/test_pick_provenance.py
