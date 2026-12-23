@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 import sys
 from typing import Any
@@ -13,18 +13,17 @@ sys.path.insert(0, str(ROOT / "models"))
 from backtest_metrics import evaluate_predictions
 
 
-def _capture_time(report: dict[str, Any], path: Path) -> datetime:
+def _capture_time(report: dict[str, Any]) -> datetime:
     value = report.get("generated_at_utc")
     if value:
         try:
             parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
             if parsed.tzinfo is not None:
-                return parsed
+                return parsed.astimezone(timezone.utc)
         except ValueError:
             pass
-    # Older snapshots may lack the metadata. Filename ordering is a
-    # deterministic fallback, but cannot establish an actual capture time.
-    return datetime.min
+    # Older snapshots cannot establish capture order from metadata.
+    return datetime.min.replace(tzinfo=timezone.utc)
 
 
 def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
@@ -43,16 +42,15 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
             elif key not in results:
                 results[key] = game
 
-    # A game can have multiple scheduled snapshots (e.g. 11:30 and 12:30).
-    # Score only its latest archived snapshot that was verified pregame, so
-    # the same final result does not receive duplicate weight in the metrics.
+    # Multiple daily snapshots should not give one game extra weight.
+    # Score the latest snapshot for each game that was verified pregame.
     selected: dict[tuple[str, str, str], tuple[datetime, dict[str, Any]]] = {}
     matched = 0
     conflicts = 0
     forecast_files = sorted(forecast_dir.glob("*.json"))
     for path in forecast_files:
         report = json.loads(path.read_text(encoding="utf-8"))
-        captured_at = _capture_time(report, path)
+        captured_at = _capture_time(report)
         for game in report.get("games", []):
             key = (str(report.get("date", game.get("date", "")))[:10],
                    str(game.get("home_team", "")).strip().casefold(),
