@@ -61,8 +61,8 @@ def build_projection_watchlist(
     for position, quote in enumerate(quotes):
         label = str(quote.get("quote_id") or f"quote_{position + 1}")
         try:
-            required = ("date", "home_team", "away_team", "market_type", "sportsbook",
-                        "line", "american_odds", "captured_at_utc")
+            required = ("date", "home_team", "away_team", "market_type", "selection",
+                        "sportsbook", "line", "american_odds", "captured_at_utc")
             missing = [key for key in required if quote.get(key) in (None, "")]
             if missing:
                 raise ValueError("missing required fields: " + ", ".join(missing))
@@ -87,11 +87,24 @@ def build_projection_watchlist(
                 raise ValueError("quote did not match an eligible projected game")
             if game.get("model_status") != "baseline_unvalidated":
                 raise ValueError("game projection is not the expected baseline model")
+            selection = str(quote["selection"]).strip()
+            if not selection:
+                raise ValueError("selection is required")
             if market == "spread":
-                gap = float(game["projected_spread_home"]) + line
-            else:
+                if canonical_team(selection) == canonical_team(game["home_team"]):
+                    model_side_margin = float(game["projected_spread_home"])
+                elif canonical_team(selection) == canonical_team(game["away_team"]):
+                    model_side_margin = -float(game["projected_spread_home"])
+                else:
+                    raise ValueError("spread selection did not match either game team")
+                gap = model_side_margin + line
+            elif selection.casefold() == "over":
                 gap = float(game["projected_total"]) - line
-            identity = (key, market, str(quote["sportsbook"]).casefold(), line)
+            elif selection.casefold() == "under":
+                gap = line - float(game["projected_total"])
+            else:
+                raise ValueError("total selection must be Over or Under")
+            identity = (key, market, selection.casefold(), str(quote["sportsbook"]).casefold(), line)
             if identity in seen:
                 raise ValueError("duplicate sportsbook market line")
             seen.add(identity)
@@ -101,6 +114,7 @@ def build_projection_watchlist(
                 "home_team": game["home_team"],
                 "away_team": game["away_team"],
                 "market_type": market,
+                "selection": selection,
                 "sportsbook": str(quote["sportsbook"]),
                 "market_line": line,
                 "projection_gap_points": round(gap, 2),
