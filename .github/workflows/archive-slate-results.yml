@@ -1,0 +1,64 @@
+name: Archive NCAA final scores and evaluate slate forecasts
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Eastern game date (YYYY-MM-DD); defaults to yesterday
+        required: false
+        type: string
+  schedule:
+    - cron: "15 10-11 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: ncaa-slate-results
+  cancel-in-progress: false
+jobs:
+  results:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Determine results date and Eastern run window
+        id: date
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          now = datetime.now(ZoneInfo("America/New_York"))
+          if "${{ github.event_name }}" == "schedule":
+              print(f"run={'true' if now.hour == 6 else 'false'}")
+          else:
+              print("run=true")
+          supplied = "${{ inputs.date }}"
+          game_date = supplied or (now.date() - timedelta(days=1)).isoformat()
+          print(f"game_date={game_date}")
+          PY
+      - name: Install public data dependencies
+        if: steps.date.outputs.run == 'true'
+        run: python -m pip install --upgrade pip numpy pandas pyarrow requests
+      - name: Fetch previous-day public results
+        if: steps.date.outputs.run == 'true'
+        run: python scripts/fetch_ncaa_schedule.py --date "${{ steps.date.outputs.game_date }}" --output data/results-schedule.json
+      - name: Archive verified completed scores
+        if: steps.date.outputs.run == 'true'
+        run: python scripts/archive_slate_results.py data/results-schedule.json
+      - name: Evaluate verified pregame forecasts
+        if: steps.date.outputs.run == 'true'
+        run: python scripts/evaluate_slate_archive.py
+      - name: Commit result archive and evaluation
+        if: steps.date.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/slate-results/ data/slate-backtest-latest.json
+          if git diff --cached --quiet; then
+            echo "No result or evaluation changes to commit."
+          else
+            git commit -m "Archive NCAA final scores and refresh slate backtest"
+            git push
+          fi

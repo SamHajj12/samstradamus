@@ -67,7 +67,8 @@ def _status(raw_status: str, home_score: object, away_score: object) -> str:
 
 def _make_row(today: str, home: str, away: str, status: str, event_id: str,
               source: str, neutral: object = None, venue: object = None,
-              tip_time: object = None) -> dict:
+              tip_time: object = None, home_score: object = None,
+              away_score: object = None) -> dict:
     neutral_verified = isinstance(neutral, bool)
     venue_verified = bool(venue)
     return {
@@ -78,6 +79,8 @@ def _make_row(today: str, home: str, away: str, status: str, event_id: str,
         "home_venue_verified": venue_verified and neutral_verified,
         "venue": str(venue) if venue else None,
         "tip_time_et": tip_time,
+        "actual_home_points": float(home_score) if _score_present(home_score) else None,
+        "actual_away_points": float(away_score) if _score_present(away_score) else None,
         "event_id": event_id, "schedule_source": source,
     }
 
@@ -103,7 +106,8 @@ def build_today_rows(schedule: pd.DataFrame, teams: pd.DataFrame, today: str) ->
         aws = raw.get("away_score", raw.get("away_points"))
         status = _status(str(raw.get("status", raw.get("game_status", ""))), hs, aws)
         rows.append(_make_row(today, home, away, status, str(raw.get("contest_id") or ""),
-                              "sportsdataverse_ncaa_mbb_schedule"))
+                              "sportsdataverse_ncaa_mbb_schedule",
+                              home_score=hs, away_score=aws))
     return rows
 
 
@@ -160,7 +164,8 @@ def parse_espn_scoreboard(payload: dict, teams: pd.DataFrame, today: str,
         row = _make_row(
             today, home, away, status, f"espn:{event.get('id', '')}",
             "espn_public_scoreboard", neutral if isinstance(neutral, bool) else None,
-            venue, event.get("date")
+            venue, event.get("date"),
+            home_score=home_item.get("score"), away_score=away_item.get("score")
         )
         row["home_display_name"] = str((home_item.get("team") or {}).get("displayName") or "")
         row["away_display_name"] = str((away_item.get("team") or {}).get("displayName") or "")
