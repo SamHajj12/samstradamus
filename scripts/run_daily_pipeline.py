@@ -73,11 +73,33 @@ def build_pipeline_report(
         for game in batch:
             try:
                 projection = project_game(game, ratings)
+                captured_before_tip = None
+                capture_status = "tip_time_missing"
+                tip_time = game.get("tip_time_et")
+                if game.get("status") == "in_progress":
+                    captured_before_tip = False
+                    capture_status = "already_in_progress"
+                elif tip_time:
+                    try:
+                        parsed_tip = datetime.fromisoformat(str(tip_time).replace("Z", "+00:00"))
+                        if parsed_tip.tzinfo is None:
+                            capture_status = "tip_time_timezone_missing"
+                        else:
+                            captured_before_tip = (
+                                current.astimezone(timezone.utc)
+                                < parsed_tip.astimezone(timezone.utc)
+                            )
+                            capture_status = (
+                                "verified_pregame" if captured_before_tip else "at_or_after_tip"
+                            )
+                    except ValueError:
+                        capture_status = "tip_time_invalid"
                 projected.append({
                     **game,
                     **projection,
                     "captured_at_utc": current.astimezone(timezone.utc).isoformat(),
-                    "capture_status": "tip_time_unverified" if not game.get("tip_time_et") else "tip_time_requires_verification",
+                    "captured_before_tip": captured_before_tip,
+                    "capture_status": capture_status,
                 })
                 batch_projected += 1
             except (KeyError, TypeError, ValueError) as exc:
