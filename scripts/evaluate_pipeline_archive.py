@@ -26,17 +26,26 @@ def _game_key(date: Any, home: Any, away: Any) -> tuple[str, str, str]:
     )
 
 
-def _capture_time(report: dict[str, Any]) -> datetime:
-    value = report.get("generated_at_utc")
-    if not value:
-        return datetime.min.replace(tzinfo=timezone.utc)
+def _verified_pregame_capture(game: dict[str, Any]) -> tuple[bool, datetime | None]:
+    """Independently verify capture and tip timestamps; do not trust a boolean alone."""
+    if game.get("captured_before_tip") is not True:
+        return False, None
+    captured_value = game.get("captured_at_utc")
+    tip_value = game.get("tip_time_et")
+    if not captured_value or not tip_value:
+        return False, None
     try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        captured = datetime.fromisoformat(str(captured_value).replace("Z", "+00:00"))
+        tip = datetime.fromisoformat(str(tip_value).replace("Z", "+00:00"))
     except ValueError:
-        return datetime.min.replace(tzinfo=timezone.utc)
-    if parsed.tzinfo is None:
-        return datetime.min.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        return False, None
+    if captured.tzinfo is None or tip.tzinfo is None:
+        return False, None
+    captured_utc = captured.astimezone(timezone.utc)
+    tip_utc = tip.astimezone(timezone.utc)
+    if captured_utc >= tip_utc:
+        return False, None
+    return True, captured_utc
 
 
 def evaluate_pipeline_archive(
@@ -76,7 +85,6 @@ def evaluate_pipeline_archive(
     invalid_projection_pairs = 0
     for path in forecast_files:
         report = json.loads(path.read_text(encoding="utf-8"))
-        captured_at = _capture_time(report)
         for game in report.get("games", []):
             key = _game_key(
                 report.get("date", game.get("date")),
@@ -89,7 +97,8 @@ def evaluate_pipeline_archive(
             if key in conflicting_result_keys:
                 conflict_pairs += 1
                 continue
-            if game.get("captured_before_tip") is not True:
+            verified_pregame, game_capture_time = _verified_pregame_capture(game)
+            if not verified_pregame:
                 unverified_pairs += 1
                 continue
             if game.get("projected_home_points") is None or game.get("projected_away_points") is None:
@@ -100,7 +109,7 @@ def evaluate_pipeline_archive(
                 "home_team": game.get("home_team"),
                 "away_team": game.get("away_team"),
                 "captured_before_tip": True,
-                "captured_at_utc": game.get("captured_at_utc") or report.get("generated_at_utc"),
+                "captured_at_utc": game.get("captured_at_utc"),
                 "predicted_home_points": game.get("projected_home_points"),
                 "predicted_away_points": game.get("projected_away_points"),
                 "actual_home_points": results[key].get("actual_home_points"),
@@ -109,8 +118,8 @@ def evaluate_pipeline_archive(
                 "forecast_file": path.name,
             }
             previous = selected.get(key)
-            if previous is None or captured_at > previous[0]:
-                selected[key] = (captured_at, row)
+            if previous is None or game_capture_time > previous[0]:
+                selected[key] = (game_capture_time, row)
 
     scored_rows = [item[1] for item in selected.values()]
     evaluation = evaluate_predictions(scored_rows)

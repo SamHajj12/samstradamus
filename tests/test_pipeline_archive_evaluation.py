@@ -30,12 +30,17 @@ def test_evaluates_latest_verified_pregame_pipeline_snapshot(tmp_path):
             "projected_home_points": 75,
             "projected_away_points": 72,
             "captured_before_tip": True,
+            "captured_at_utc": "2026-12-23T15:00:00+00:00",
+            "tip_time_et": "2026-12-23T16:00:00-05:00",
             "ratings_data_as_of": "2026-12-23",
         }],
     }
     earlier = {**base, "generated_at_utc": "2026-12-23T14:00:00+00:00"}
-    earlier["games"] = [{**base["games"][0], "projected_home_points": 70}]
+    earlier["games"] = [{**base["games"][0], "projected_home_points": 70,
+                         "captured_at_utc": "2026-12-23T14:00:00+00:00"}]
     later = {**base, "generated_at_utc": "2026-12-23T15:00:00+00:00"}
+    later["games"] = [{**base["games"][0],
+                       "captured_at_utc": "2026-12-23T15:00:00+00:00"}]
     write_json(forecasts / "earlier.json", earlier)
     write_json(forecasts / "later.json", later)
 
@@ -104,3 +109,60 @@ def test_conflicting_final_scores_are_not_scored(tmp_path):
 
     assert report["conflicting_result_games_excluded"] == 1
     assert report["unique_verified_pregame_games_scored"] == 0
+
+
+
+def test_boolean_claim_without_timezone_aware_capture_and_tip_is_rejected(tmp_path):
+    forecasts = tmp_path / "pipeline-history"
+    results = tmp_path / "slate-results"
+    write_json(results / "2026-12-23.json", {
+        "date": "2026-12-23",
+        "games": [{
+            "date": "2026-12-23", "home_team": "Home", "away_team": "Away",
+            "actual_home_points": 80, "actual_away_points": 70,
+        }],
+    })
+    write_json(forecasts / "report.json", {
+        "date": "2026-12-23",
+        "generated_at_utc": "2026-12-23T15:00:00+00:00",
+        "games": [{
+            "home_team": "Home", "away_team": "Away",
+            "projected_home_points": 79, "projected_away_points": 71,
+            "captured_before_tip": True,
+            "captured_at_utc": "2026-12-23T15:00:00",
+            "tip_time_et": "2026-12-23T16:00:00-05:00",
+        }],
+    })
+
+    report = evaluate_pipeline_archive(forecasts, results)
+
+    assert report["unique_verified_pregame_games_scored"] == 0
+    assert report["unverified_or_post_tip_pairs_excluded"] == 1
+
+
+def test_capture_timestamp_must_precede_tip_even_when_boolean_claims_true(tmp_path):
+    forecasts = tmp_path / "pipeline-history"
+    results = tmp_path / "slate-results"
+    write_json(results / "2026-12-23.json", {
+        "date": "2026-12-23",
+        "games": [{
+            "date": "2026-12-23", "home_team": "Home", "away_team": "Away",
+            "actual_home_points": 80, "actual_away_points": 70,
+        }],
+    })
+    write_json(forecasts / "report.json", {
+        "date": "2026-12-23",
+        "generated_at_utc": "2026-12-23T15:00:00+00:00",
+        "games": [{
+            "home_team": "Home", "away_team": "Away",
+            "projected_home_points": 79, "projected_away_points": 71,
+            "captured_before_tip": True,
+            "captured_at_utc": "2026-12-23T21:00:00+00:00",
+            "tip_time_et": "2026-12-23T16:00:00-05:00",
+        }],
+    })
+
+    report = evaluate_pipeline_archive(forecasts, results)
+
+    assert report["unique_verified_pregame_games_scored"] == 0
+    assert report["unverified_or_post_tip_pairs_excluded"] == 1

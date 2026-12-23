@@ -29,7 +29,7 @@ Website: https://samhajj12.github.io/samstradamus/
 
 ## Forecast archive and backtesting
 
-Completed-game scores are archived separately under `data/slate-results/`. The daily results workflow refreshes `data/slate-backtest-latest.json` by matching those scores to timestamped forecasts in `data/slate-history/`. Only forecasts explicitly verified as captured before tip count toward accuracy metrics; missing tip times and in-progress captures are excluded. The report measures baseline point-forecast accuracy only, not betting edges or calibrated probabilities.
+Completed-game scores are archived separately under `data/slate-results/`. The daily results workflow refreshes `data/slate-backtest-latest.json` by matching those scores to timestamped forecasts in `data/slate-history/`. Only forecasts explicitly verified as captured before tip count toward accuracy metrics; the evaluator independently checks timezone-aware per-game capture and tip timestamps, and excludes missing, invalid, timezone-free, or post-tip captures. The report measures baseline point-forecast accuracy only, not betting edges or calibrated probabilities.
 
 The same results workflow also refreshes `data/pipeline-backtest-latest.json` from
 timestamped integrated pipeline snapshots in `data/pipeline-history/`. Each
