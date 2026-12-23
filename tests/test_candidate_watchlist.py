@@ -24,6 +24,7 @@ def quote(market="spread", line=-3.5, **overrides):
         "home_team": "Home",
         "away_team": "Away",
         "market_type": market,
+        "selection": "Home" if market == "spread" else "Over",
         "sportsbook": "ExampleBook",
         "line": line,
         "american_odds": -110,
@@ -71,3 +72,26 @@ def test_naive_now_is_rejected():
         assert "timezone" in str(exc)
     else:
         raise AssertionError("naive now should fail")
+
+
+
+def test_away_spread_uses_away_side_projection():
+    item = quote()
+    item["selection"] = "Away"
+    report = build_projection_watchlist([game()], [item], now=NOW)
+    assert report["candidates"][0]["projection_gap_points"] == -1.5
+
+
+def test_under_total_gap_direction_is_reversed():
+    item = quote("total", 149.5)
+    item["selection"] = "Under"
+    report = build_projection_watchlist([game()], [item], now=NOW)
+    assert report["candidates"][0]["projection_gap_points"] == 4.0
+
+
+def test_missing_selection_is_rejected():
+    item = quote()
+    item.pop("selection")
+    report = build_projection_watchlist([game()], [item], now=NOW)
+    assert report["accepted_quotes"] == 0
+    assert "selection" in report["rejected"][0]["reason"]
