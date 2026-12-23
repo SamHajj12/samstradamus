@@ -23,6 +23,7 @@ def ratings(names, **extra):
         "source_manifests": {
             "schedule": {"generated_at_utc": "2026-12-23T15:00:00Z"},
             "team_box": {"generated_at_utc": "2026-12-23T15:30:00Z"},
+            "team_ids": {"generated_at_utc": "2026-12-23T15:20:00Z"},
         },
         **extra,
     }
@@ -66,3 +67,23 @@ def test_conflicting_schedule_rows_are_reported():
     )
     assert report["gates"]["schedule_reconciliation"]["status"] == "PARTIAL"
     assert report["schedule_conflicts"]
+
+
+
+def test_elapsed_tip_with_scheduled_status_is_not_certified_pregame():
+    report = audit_inputs(
+        {"source": "test", "rows": [game(tip_time_et="2026-12-23T10:30:00-05:00")]},
+        ratings(["Home", "Away"]),
+        now=NOW,
+    )
+    assert report["gates"]["pregame_tip_time_integrity"]["status"] == "PARTIAL"
+    assert "already passed" in report["tip_time_issues"][0]["reason"]
+
+
+def test_missing_required_source_manifest_is_unknown():
+    partial = ratings(["Home", "Away"])
+    partial["source_manifests"].pop("team_ids")
+    report = audit_inputs({"source": "test", "rows": [game()]}, partial, now=NOW)
+    assert report["gates"]["source_manifest_freshness"]["status"] == "PARTIAL"
+    assert any(item["source"] == "team_ids" and item["status"] == "UNKNOWN"
+               for item in report["source_manifests"])

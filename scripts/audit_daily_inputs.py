@@ -82,26 +82,38 @@ def audit_inputs(
 
     manifests = ratings.get("source_manifests")
     manifest_results = []
-    if isinstance(manifests, dict) and manifests:
-        for name, item in sorted(manifests.items()):
-            item = item if isinstance(item, dict) else {}
-            stamp = _parse_aware(item.get("generated_at_utc"))
-            age = None if stamp is None else (current_utc - stamp).total_seconds() / 3600
-            if stamp is None:
-                status = "UNKNOWN"
-                detail = "Missing timezone-aware generated_at_utc."
-            elif age < 0:
-                status = "BLOCKED"
-                detail = "Source manifest timestamp is in the future."
-            elif age > max_source_age_hours:
-                status = "PARTIAL"
-                detail = f"Source manifest is {age:.1f} hours old."
-            else:
-                status = "PASS"
-                detail = "Source manifest timestamp is within freshness threshold."
-            manifest_results.append({"source": name, "status": status, "age_hours": None if age is None else round(age, 2), "detail": detail})
-    else:
-        manifest_results.append({"source": "all", "status": "UNKNOWN", "age_hours": None, "detail": "No source_manifests metadata supplied."})
+    required_manifests = ("schedule", "team_box", "team_ids")
+    manifest_map = manifests if isinstance(manifests, dict) else {}
+    for name in required_manifests:
+        item = manifest_map.get(name)
+        item = item if isinstance(item, dict) else {}
+        stamp = _parse_aware(item.get("generated_at_utc"))
+        age = None if stamp is None else (current_utc - stamp).total_seconds() / 3600
+        if stamp is None:
+            status = "UNKNOWN"
+            detail = "Required source manifest is missing or has no timezone-aware generated_at_utc."
+        elif age < 0:
+            status = "BLOCKED"
+            detail = "Source manifest timestamp is in the future."
+        elif age > max_source_age_hours:
+            status = "PARTIAL"
+            detail = f"Source manifest is {age:.1f} hours old."
+        else:
+            status = "PASS"
+            detail = "Source manifest timestamp is within freshness threshold."
+        manifest_results.append({
+            "source": name,
+            "status": status,
+            "age_hours": None if age is None else round(age, 2),
+            "detail": detail,
+        })
+    for name in sorted(set(manifest_map) - set(required_manifests)):
+        manifest_results.append({
+            "source": name,
+            "status": "INFO",
+            "age_hours": None,
+            "detail": "Additional source manifest not included in required freshness gate.",
+        })
 
     tip_issues = []
     for game in reconciled["eligible_games"]:
@@ -110,6 +122,8 @@ def audit_inputs(
             tip_issues.append({"game": f"{game['away_team']} at {game['home_team']}", "reason": "tip time missing, invalid, or timezone-free"})
         elif game["status"] == "in_progress":
             tip_issues.append({"game": f"{game['away_team']} at {game['home_team']}", "reason": "game already in progress"})
+        elif stamp <= current_utc:
+            tip_issues.append({"game": f"{game['away_team']} at {game['home_team']}", "reason": "scheduled status conflicts with a tip time that has already passed"})
     neutral_unknown = []
     for raw in rows:
         if isinstance(raw, dict) and raw.get("status") == "scheduled" and raw.get("neutral") not in (True, False):
@@ -128,7 +142,7 @@ def audit_inputs(
         "ratings_freshness": _gate("BLOCKED" if ratings_issue and ("future" in ratings_issue or "missing or invalid" in ratings_issue) else ("PARTIAL" if ratings_issue else "PASS"), ratings_issue or "Ratings snapshot date is within freshness threshold.", ratings_age_days=ratings_age_days),
         "team_rating_coverage": _gate("PASS" if not missing_teams else "BLOCKED", "Every scheduled team has a ratings row." if not missing_teams else "One or more scheduled teams lack ratings.", missing_team_count=len(missing_teams)),
         "source_manifest_freshness": _gate("BLOCKED" if any(x["status"] == "BLOCKED" for x in manifest_results) else ("PARTIAL" if any(x["status"] != "PASS" for x in manifest_results) else "PASS"), "Per-source timestamp checks.", sources_checked=len(manifest_results)),
-        "pregame_tip_time_integrity": _gate("PASS" if not tip_issues else "PARTIAL", "All eligible games have timezone-aware tips and are not marked in progress." if not tip_issues else "Some games cannot be certified as pregame.", affected_games=len(tip_issues)),
+        "pregame_tip_time_integrity": _gate("PASS" if not tip_issues else "PARTIAL", "All eligible games have future timezone-aware tips and are not marked in progress." if not tip_issues else "Some games cannot be certified as pregame.", affected_games=len(tip_issues)),
         "neutral_site_metadata": _gate("PASS" if not neutral_unknown else "UNKNOWN", "Neutral/home designation is explicitly supplied for scheduled rows." if not neutral_unknown else "Neutral-site metadata is absent; home-court treatment cannot be independently confirmed.", unknown_games=len(neutral_unknown)),
     }
     overall = "BLOCKED" if any(g["status"] == "BLOCKED" for g in gates.values()) else ("PARTIAL" if any(g["status"] != "PASS" for g in gates.values()) else "PASS")
