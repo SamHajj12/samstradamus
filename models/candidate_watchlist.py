@@ -10,7 +10,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from schedule_reconcile import canonical_team
+try:
+    from .schedule_reconcile import canonical_team
+except ImportError:
+    from schedule_reconcile import canonical_team
 
 
 def _parse_timestamp(value: Any) -> datetime:
