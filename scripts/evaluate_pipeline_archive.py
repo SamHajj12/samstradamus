@@ -26,19 +26,6 @@ def _game_key(date: Any, home: Any, away: Any) -> tuple[str, str, str]:
     )
 
 
-def _capture_time(report: dict[str, Any]) -> datetime:
-    value = report.get("generated_at_utc")
-    if not value:
-        return datetime.min.replace(tzinfo=timezone.utc)
-    try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return datetime.min.replace(tzinfo=timezone.utc)
-    if parsed.tzinfo is None:
-        return datetime.min.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
-
-
 def _verified_pregame_capture(game: dict[str, Any]) -> tuple[bool, datetime | None]:
     """Independently verify capture and tip timestamps; do not trust a boolean alone."""
     if game.get("captured_before_tip") is not True:
@@ -98,7 +85,6 @@ def evaluate_pipeline_archive(
     invalid_projection_pairs = 0
     for path in forecast_files:
         report = json.loads(path.read_text(encoding="utf-8"))
-        captured_at = _capture_time(report)
         for game in report.get("games", []):
             key = _game_key(
                 report.get("date", game.get("date")),
