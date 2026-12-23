@@ -56,6 +56,9 @@ jobs:
         env:
           PYTHONPATH: models
         run: python scripts/run_slate_analysis.py data/todays-schedule.json --output data/slate-analysis.json
+      - name: Build stage-gated integrated pipeline report
+        if: steps.run_window.outputs.run == 'true'
+        run: python scripts/run_daily_pipeline.py --schedule data/todays-schedule.json --ratings data/cbb-team-ratings.json --output data/daily-pipeline-report.json --batch-size 10
       - name: Archive timestamped baseline report
         if: steps.run_window.outputs.run == 'true'
         run: |
@@ -84,5 +87,6 @@ jobs:
           path: |
             data/todays-schedule.json
             data/slate-analysis.json
+            data/daily-pipeline-report.json
           if-no-files-found: error
           retention-days: 14
