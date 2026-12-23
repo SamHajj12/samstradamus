@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-22",
+  "last_updated": "2026-12-23",
   "bets": [
     {
       "date": "2026-12-01",
@@ -481,6 +481,32 @@
       "status": "Lost",
       "result": "Loss",
       "net_units": -1,
+      "game_time_et": "7:00 PM ET"
+    },
+    {
+      "date": "2026-12-23",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Idaho +21.5",
+      "line": 21.5,
+      "odds": "-112",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0,
+      "game_time_et": "8:00 PM ET"
+    },
+    {
+      "date": "2026-12-23",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Southeastern Louisiana / Dayton Over 142.5",
+      "line": 142.5,
+      "odds": "-113",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "net_units": 0,
       "game_time_et": "7:00 PM ET"
     }
   ],
