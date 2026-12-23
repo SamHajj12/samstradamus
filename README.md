@@ -85,3 +85,34 @@ python scripts/run_market_watchlist.py \\
   --quotes data/market-quotes.json \\
   --output data/market-watchlist-report.json
 ```
+
+
+## Probability calibration and release gate
+
+A separate chronological calibration evaluator is now available in
+`models/probability_calibration.py`. It accepts archived probabilities that
+were recorded before the event, splits them by capture time, fits Platt scaling
+on the earlier training period, and evaluates the later holdout period using
+Brier score, log loss, and 10-bin expected calibration error. It rejects
+duplicate event/market/selection records, timezone-free timestamps, invalid
+probabilities, and non-binary outcomes.
+
+The default release minimum is 200 training records and 100 holdout records.
+Calibration is released only if all three holdout metrics are no worse than the
+raw model. A passing single split is still not production certification:
+rolling-season and market-segment checks are required. The current repository
+does not yet contain a verified probability/outcome archive, so the daily
+pipeline's `probabilities_calibrated` gate remains BLOCKED.
+
+To assess a verified archive, place records in
+`data/probability-history.json` using a top-level `records` array. Each
+record requires `event_id`, `market`, `selection`, `captured_at_utc`,
+`probability`, and binary `outcome`. Then run:
+
+```bash
+python scripts/assess_probability_calibration.py
+```
+
+The output is a diagnostic report. It does not create picks. Do not populate
+the archive with postgame or reconstructed probabilities; only genuinely
+captured pregame predictions and verified final outcomes qualify.
