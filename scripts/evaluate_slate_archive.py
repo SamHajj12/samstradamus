@@ -47,6 +47,7 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
     selected: dict[tuple[str, str, str], tuple[datetime, dict[str, Any]]] = {}
     matched = 0
     conflicts = 0
+    unverified = 0
     forecast_files = sorted(forecast_dir.glob("*.json"))
     for path in forecast_files:
         report = json.loads(path.read_text(encoding="utf-8"))
@@ -62,6 +63,9 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
                 conflicts += 1
                 continue
             matched += 1
+            if game.get("captured_before_tip") is not True:
+                unverified += 1
+                continue
             row = {
                 "captured_before_tip": game.get("captured_before_tip"),
                 "predicted_home_points": game.get("projected_home_points"),
@@ -83,6 +87,7 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
         "matched_forecast_result_pairs": matched,
         "unique_games_matched": len(selected),
         "conflicting_result_pairs_excluded": conflicts,
+        "unverified_forecast_pairs_excluded": unverified,
         "evaluation": evaluation,
         "warning": (
             "Descriptive baseline point-forecast metrics only. No calibrated win probabilities, "
@@ -105,6 +110,7 @@ def main() -> None:
         "result_files": report["result_files"],
         "matched_forecast_result_pairs": report["matched_forecast_result_pairs"],
         "unique_games_matched": report["unique_games_matched"],
+        "unverified_forecast_pairs_excluded": report["unverified_forecast_pairs_excluded"],
         "games_scored": report["evaluation"]["games_scored"],
         "metrics": report["evaluation"]["metrics"],
     }, indent=2))
