@@ -132,7 +132,8 @@ def build_pipeline_report(
         "spread_quotes_matched": _gate("BLOCKED", "No exact, full-slate sportsbook quote input is connected. The existing Odds Gap diagnostic discards quote values and is capped at ten games."),
         "total_quotes_matched": _gate("BLOCKED", "No exact, full-slate sportsbook quote input is connected. Consensus-line coverage diagnostics are not candidate prices."),
         "injury_scan_completed": _gate("BLOCKED", "No verified player-availability source is connected; availability remains unknown."),
-        "candidates_ranked": _gate("BLOCKED", "Ranking requires exact eligible prices and defensible calibrated probabilities; point projections alone are insufficient."),
+        "probabilities_calibrated": _gate("BLOCKED", "No verified chronological pregame probability/outcome archive is available. The calibration evaluator exists, but it must pass minimum-sample and out-of-sample metric gates before probabilities are released."),
+        "candidates_ranked": _gate("BLOCKED", "Ranking requires exact eligible prices, verified player availability, and released out-of-sample calibrated probabilities; point projections alone are insufficient."),
         "ledger_checked": _gate("BLOCKED", "No candidate can reach ledger review until the pricing and probability gates pass."),
         "publication_verified": _gate("BLOCKED", "No official selections were created or published by this pipeline."),
     }
@@ -161,7 +162,7 @@ def build_pipeline_report(
         "gates": gates,
         "official_picks_created": False,
         "raw_odds_retained": False,
-        "model_warning": "These are unvalidated baseline point projections, not calibrated win probabilities or validated betting edges. Player availability and exact sportsbook prices are not integrated.",
+        "model_warning": "These are unvalidated baseline point projections, not calibrated win probabilities or validated betting edges. Exact full-slate sportsbook prices, verified player availability, and a passing chronological probability-calibration archive are not yet available.",
     }
 
 
