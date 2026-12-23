@@ -77,7 +77,7 @@ def main() -> None:
     args = parser.parse_args()
     report = evaluate_archive(args.forecast_dir, args.result_dir)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "forecast_files": report["forecast_files"],
         "result_files": report["result_files"],
