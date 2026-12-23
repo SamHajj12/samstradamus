@@ -128,10 +128,9 @@ def _draw_points(values: list[int], probs: list[float], rng: random.Random) -> i
 def american_odds_ev(prob_win: float, prob_loss: float, odds: int) -> dict[str, float]:
     if odds == 0:
         raise ValueError("American odds cannot be zero")
-    profit = 100 / abs(odds) if odds < 0 else odds / 100
-    risk = 1.0 if odds < 0 else 100 / odds
-    # EV is normalized to one unit risked.
-    net_win = profit / risk
+    # Normalize to one unit risked. A win returns 100/|odds| profit at
+    # negative odds, or odds/100 profit at positive odds; a loss costs one.
+    net_win = 100 / abs(odds) if odds < 0 else odds / 100
     return {"break_even_probability": 1 / (1 + net_win),
             "ev_per_unit_risked": prob_win * net_win - prob_loss}
 
