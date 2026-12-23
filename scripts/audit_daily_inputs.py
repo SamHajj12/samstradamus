@@ -10,6 +10,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+MODELS_DIR = ROOT / "models"
+if str(MODELS_DIR) not in sys.path:
+    sys.path.insert(0, str(MODELS_DIR))
 
 from schedule_reconcile import canonical_team, reconcile_schedules
 
@@ -66,7 +72,7 @@ def audit_inputs(
     ratings_issue = None
     try:
         rating_date = datetime.strptime(str(ratings_as_of), "%Y-%m-%d").date()
-        ratings_age_days = (current.date() - rating_date).days
+        ratings_age_days = (current.astimezone(ZoneInfo("America/New_York")).date() - rating_date).days
         if ratings_age_days < 0:
             ratings_issue = "Ratings snapshot date is in the future."
         elif ratings_age_days > max_ratings_age_days:
