@@ -129,7 +129,7 @@ def build_pipeline_report(
         "schedule_reconciled": schedule_gate,
         "ratings_validated": ratings_gate,
         "projections_completed": projection_gate,
-        "spread_quotes_matched": _gate("BLOCKED", "No exact, full-slate sportsbook quote input is connected. The existing Odds Gap diagnostic discards quote values and is capped at ten games."),
+        "spread_quotes_matched": _gate("BLOCKED", "No complete exact sportsbook board is connected. The live Odds Gap widget watchlist is capped at ten games per market and provides best prices at a sportsbook-consensus line, so it is partial diagnostics only."),
         "total_quotes_matched": _gate("BLOCKED", "No exact, full-slate sportsbook quote input is connected. Consensus-line coverage diagnostics are not candidate prices."),
         "injury_scan_completed": _gate("BLOCKED", "No verified player-availability source is connected; availability remains unknown."),
         "probabilities_calibrated": _gate("BLOCKED", "No verified chronological pregame probability/outcome archive is available. The calibration evaluator exists, but it must pass minimum-sample and out-of-sample metric gates before probabilities are released."),
