@@ -40,4 +40,4 @@ jobs:
       - name: Compile pipeline modules
         run: python -m compileall -q models scripts
       - name: Run daily pipeline tests
-        run: python -m pytest -q tests/test_daily_pipeline.py tests/test_candidate_watchlist.py tests/test_probability_calibration.py tests/test_odds_gap_adapter.py tests/test_pick_provenance.py
+        run: python -m pytest -q tests/test_daily_pipeline.py tests/test_candidate_watchlist.py tests/test_probability_calibration.py tests/test_odds_gap_adapter.py tests/test_pick_provenance.py tests/test_shadow_candidate_report.py
