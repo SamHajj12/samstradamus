@@ -33,6 +33,11 @@ class TotalsModelTests(unittest.TestCase):
         self.assertAlmostEqual(result["break_even_probability"], 110 / 210)
         self.assertGreater(result["ev_per_unit_risked"], 0)
 
+    def test_positive_odds_ev_uses_one_unit_risk_correctly(self):
+        result = american_odds_ev(.50, .50, 150)
+        self.assertAlmostEqual(result["break_even_probability"], .4)
+        self.assertAlmostEqual(result["ev_per_unit_risked"], .25)
+
     def test_simulation_reproducible_and_has_market_probabilities(self):
         game = {"home": HOME, "away": AWAY,
                 "market": {"total": 139.5, "over_odds": -110, "under_odds": -110}}
