@@ -31,6 +31,17 @@ Website: https://samhajj12.github.io/samstradamus/
 
 Completed-game scores are archived separately under `data/slate-results/`. The daily results workflow refreshes `data/slate-backtest-latest.json` by matching those scores to timestamped forecasts in `data/slate-history/`. Only forecasts explicitly verified as captured before tip count toward accuracy metrics; missing tip times and in-progress captures are excluded. The report measures baseline point-forecast accuracy only, not betting edges or calibrated probabilities.
 
+The same results workflow also refreshes `data/pipeline-backtest-latest.json` from
+timestamped integrated pipeline snapshots in `data/pipeline-history/`. Each
+integrated projection records its capture timestamp and whether the scheduled
+tip time proves it was captured pregame. Missing, invalid, or timezone-free tip
+times and in-progress/post-tip captures are excluded. For each completed game,
+the evaluator scores only the latest verified pregame pipeline snapshot and
+excludes conflicting final-score records. It reports total-score MAE and
+spread-margin MAE; it does not infer probabilities, calculate expected value,
+or claim betting profitability. Historical pipeline scoring begins only after
+verified pipeline snapshots and final results have both accumulated.
+
 
 ## Integrated daily pipeline diagnostic
 
