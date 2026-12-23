@@ -11,6 +11,9 @@ on:
       - "models/candidate_watchlist.py"
       - "models/probability_calibration.py"
       - "scripts/assess_probability_calibration.py"
+      - "scripts/run_live_market_watchlist.py"
+      - "models/odds_gap_adapter.py"
+      - "models/market_quotes.py"
       - "models/schedule_reconcile.py"
       - "models/game_projection.py"
       - "tests/**"
@@ -29,5 +32,7 @@ jobs:
           python-version: "3.12"
       - name: Install test dependency
         run: python -m pip install --upgrade pytest
+      - name: Compile pipeline modules
+        run: python -m compileall -q models scripts
       - name: Run daily pipeline tests
         run: python -m pytest -q tests/test_daily_pipeline.py tests/test_candidate_watchlist.py tests/test_probability_calibration.py
