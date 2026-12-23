@@ -48,6 +48,7 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
     matched = 0
     conflicts = 0
     unverified = 0
+    matched_game_keys: set[tuple[str, str, str]] = set()
     forecast_files = sorted(forecast_dir.glob("*.json"))
     for path in forecast_files:
         report = json.loads(path.read_text(encoding="utf-8"))
@@ -63,6 +64,7 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
                 conflicts += 1
                 continue
             matched += 1
+            matched_game_keys.add(key)
             if game.get("captured_before_tip") is not True:
                 unverified += 1
                 continue
@@ -85,7 +87,7 @@ def evaluate_archive(forecast_dir: Path, result_dir: Path) -> dict[str, Any]:
         "forecast_files": len(forecast_files),
         "result_files": len(list(result_dir.glob("*.json"))),
         "matched_forecast_result_pairs": matched,
-        "unique_games_matched": len(selected),
+        "unique_games_matched": len(matched_game_keys),
         "conflicting_result_pairs_excluded": conflicts,
         "unverified_forecast_pairs_excluded": unverified,
         "evaluation": evaluation,
