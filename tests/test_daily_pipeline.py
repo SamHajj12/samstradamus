@@ -86,3 +86,30 @@ def test_batch_size_above_ten_is_rejected():
         assert "between 1 and 10" in str(exc)
     else:
         raise AssertionError("batch_size above ten should fail")
+
+
+
+def test_capture_time_is_verified_against_tip_and_live_status():
+    games = [
+        {**row("Home Early", "Away Early"), "tip_time_et": "2026-12-23T12:00:00-05:00"},
+        {**row("Home Late", "Away Late"), "tip_time_et": "2026-12-23T10:00:00-05:00"},
+        {**row("Home Unknown", "Away Unknown"), "tip_time_et": None},
+        {**row("Home Live", "Away Live"), "status": "in_progress",
+         "tip_time_et": "2026-12-23T12:00:00-05:00"},
+    ]
+    team_names = [name for game in games for name in (game["home_team"], game["away_team"])]
+    report = build_pipeline_report(
+        {"source": "test_feed", "coverage_status": "current_scoreboard_rows_present",
+         "rows": games},
+        ratings(team_names),
+        now=NOW,
+    )
+    by_home = {game["home_team"]: game for game in report["games"]}
+    assert by_home["Home Early"]["captured_before_tip"] is True
+    assert by_home["Home Early"]["capture_status"] == "verified_pregame"
+    assert by_home["Home Late"]["captured_before_tip"] is False
+    assert by_home["Home Late"]["capture_status"] == "at_or_after_tip"
+    assert by_home["Home Unknown"]["captured_before_tip"] is None
+    assert by_home["Home Unknown"]["capture_status"] == "tip_time_missing"
+    assert by_home["Home Live"]["captured_before_tip"] is False
+    assert by_home["Home Live"]["capture_status"] == "already_in_progress"
