@@ -157,3 +157,14 @@ a traceable model is validated. The daily pipeline does not auto-publish
 official picks: exact market coverage, verified availability, and released
 calibrated probabilities remain prerequisites for any future automated
 selection path.
+
+## Daily shadow candidate observations
+
+The daily workflow also writes `data/shadow-candidate-report.json` and
+uploads it with the slate artifacts. It preserves research-only projection-gap
+observations from the capped public market watchlist, records the market
+coverage timestamps and the release gates that remain blocked, and labels
+every observation `SHADOW_ONLY_NOT_ACTIONABLE`. It does not rank official
+picks, calculate probabilities or expected value, or write to either picks
+ledger. Observations must be matched to verified final outcomes before they
+can contribute to a historical evaluation.
