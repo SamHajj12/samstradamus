@@ -30,3 +30,30 @@ Website: https://samhajj12.github.io/samstradamus/
 ## Forecast archive and backtesting
 
 Completed-game scores are archived separately under `data/slate-results/`. The daily results workflow refreshes `data/slate-backtest-latest.json` by matching those scores to timestamped forecasts in `data/slate-history/`. Only forecasts explicitly verified as captured before tip count toward accuracy metrics; missing tip times and in-progress captures are excluded. The report measures baseline point-forecast accuracy only, not betting edges or calibrated probabilities.
+
+
+## Integrated daily pipeline diagnostic
+
+The daily slate workflow also runs `scripts/run_daily_pipeline.py` and uploads
+`data/daily-pipeline-report.json` alongside the baseline report. It reconciles
+the supplied schedule rows, validates the ratings snapshot date, projects
+eligible games in deterministic batches of no more than ten, and records
+game-level projection failures rather than silently dropping them.
+
+The report includes PASS / PARTIAL / BLOCKED stage gates for schedule,
+ratings, projections, spread quotes, total quotes, injuries, candidate ranking,
+ledger review, and publication. The existing Odds Gap coverage workflow is
+diagnostic-only and discards quote values; it is not treated as an exact
+full-slate sportsbook-price feed. Until exact prices and defensible calibrated
+probabilities are connected, candidate ranking, ledger review, and publication
+remain BLOCKED. This diagnostic never creates official picks.
+
+Run locally with:
+
+```bash
+python scripts/run_daily_pipeline.py \
+  --schedule data/todays-schedule.json \
+  --ratings data/cbb-team-ratings.json \
+  --output data/daily-pipeline-report.json \
+  --batch-size 10
+```
