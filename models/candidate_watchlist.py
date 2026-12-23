@@ -116,7 +116,6 @@ def build_projection_watchlist(
                 "market_type": market,
                 "selection": selection,
                 "sportsbook": str(quote["sportsbook"]),
-                "market_line": line,
                 "projection_gap_points": round(gap, 2),
                 "absolute_projection_gap_points": round(abs(gap), 2),
                 "quote_age_seconds": round(max(0, age_seconds), 1),
