@@ -106,7 +106,7 @@ def audit_inputs(
             tip_issues.append({"game": f"{game['away_team']} at {game['home_team']}", "reason": "game already in progress"})
     neutral_unknown = []
     for raw in rows:
-        if isinstance(raw, dict) and raw.get("status") == "scheduled" and "neutral" not in raw:
+        if isinstance(raw, dict) and raw.get("status") == "scheduled" and raw.get("neutral") not in (True, False):
             neutral_unknown.append(f"{raw.get('away_team', '?')} at {raw.get('home_team', '?')}")
 
     schedule_status = "PASS" if reconciled["eligible_games"] and not reconciled["conflicts"] else ("PARTIAL" if reconciled["eligible_games"] else "BLOCKED")
@@ -158,7 +158,7 @@ def main() -> None:
         json.loads(args.ratings.read_text(encoding="utf-8")),
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"date": report["date"], "overall_status": report["overall_status"], "gates": {k: v["status"] for k, v in report["gates"].items()}, "output": str(args.output)}, indent=2))
 
 
