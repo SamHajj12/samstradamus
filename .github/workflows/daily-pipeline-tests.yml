@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - "scripts/run_daily_pipeline.py"
+      - "scripts/run_market_watchlist.py"
       - "models/candidate_watchlist.py"
       - "models/schedule_reconcile.py"
       - "models/game_projection.py"
