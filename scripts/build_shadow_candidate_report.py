@@ -84,7 +84,7 @@ def main() -> None:
     watchlist = json.loads(args.watchlist.read_text(encoding="utf-8")) if args.watchlist.exists() else None
     report = build_shadow_report(pipeline, watchlist)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "date": report["date"],
         "observation_count": report["observation_count"],
