@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-23",
+  "last_updated": "2026-12-24",
   "bets": [
     {
       "date": "2026-12-01",
@@ -491,9 +491,9 @@
       "line": 21.5,
       "odds": "-112",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "net_units": 0,
+      "status": "Won",
+      "result": "Win",
+      "net_units": 0.8928571428571429,
       "game_time_et": "8:00 PM ET"
     },
     {
@@ -504,9 +504,9 @@
       "line": 142.5,
       "odds": "-113",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "net_units": 0,
+      "status": "Lost",
+      "result": "Loss",
+      "net_units": -1,
       "game_time_et": "7:00 PM ET"
     }
   ],
