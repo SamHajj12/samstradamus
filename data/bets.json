@@ -534,6 +534,18 @@
       "result": "Win",
       "game_time_et": "7:30 PM ET",
       "net_units": 0.9090909090909091
+    },
+    {
+      "date": "2026-12-29",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Texas A&M-Corpus Christi +34.5",
+      "line": 34.5,
+      "odds": "-114",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "game_time_et": "2:00 PM ET"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
