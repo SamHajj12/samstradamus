@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-29",
+  "last_updated": "2026-12-30",
   "bets": [
     {
       "date": "2026-12-01",
@@ -560,6 +560,30 @@
       "result": "Win",
       "game_time_et": "7:00 PM ET",
       "net_units": 0.9090909090909091
+    },
+    {
+      "date": "2026-12-30",
+      "sport": "College Basketball",
+      "market": "Spread",
+      "wager": "Green Bay +3.5",
+      "line": 3.5,
+      "odds": "-116",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "game_time_et": "7:00 PM ET"
+    },
+    {
+      "date": "2026-12-30",
+      "sport": "College Basketball",
+      "market": "Total",
+      "wager": "Stetson / Little Rock Over 156.5",
+      "line": 156.5,
+      "odds": "-113",
+      "stake_units": 1,
+      "status": "Pending",
+      "result": "Pending",
+      "game_time_et": "8:00 PM ET"
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
