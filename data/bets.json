@@ -569,9 +569,10 @@
       "line": 3.5,
       "odds": "-116",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "game_time_et": "7:00 PM ET"
+      "status": "Lost",
+      "result": "Loss",
+      "game_time_et": "7:00 PM ET",
+      "net_units": -1
     },
     {
       "date": "2026-12-30",
