@@ -621,9 +621,10 @@
       "line": 6.5,
       "odds": "-114",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "game_time_et": "2:00 PM ET"
+      "status": "Lost",
+      "result": "Loss",
+      "game_time_et": "2:00 PM ET",
+      "net_units": -1
     },
     {
       "date": "2027-01-01",
@@ -633,9 +634,10 @@
       "line": 154.5,
       "odds": "-107",
       "stake_units": 1,
-      "status": "Pending",
-      "result": "Pending",
-      "game_time_et": "2:00 PM ET"
+      "status": "Won",
+      "result": "Win",
+      "game_time_et": "2:00 PM ET",
+      "net_units": 0.9345794392523364
     }
   ],
   "note": "Official model-pick history. Entries represent published model selections and do not imply that a personal wager was placed. Pending picks are graded only after verified final scores. Superseded picks remain visible in history as voided audit entries and are excluded from performance totals."
