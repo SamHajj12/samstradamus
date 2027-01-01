@@ -6,7 +6,7 @@
     "teams_with_completed_d1_games": 365
   },
   "data_as_of": "2026-12-31",
-  "generated_at_utc": "2027-01-01T17:33:27.091648+00:00",
+  "generated_at_utc": "2027-01-01T17:34:23.127090+00:00",
   "method": {
     "estimated_home_advantage_points_per_100": 5.278,
     "four_factors": "Season-to-date box-score aggregates; eFG%, TOV%, ORB%, FTA/FGA. Defensive eFG% and forced-turnover rate included.",
@@ -22,17 +22,17 @@
   "source": "stats.ncaa.org via sportsdataverse/ncaa-mbb-hoops-data",
   "source_manifests": {
     "schedule": {
-      "age_hours": 3.66,
+      "age_hours": 3.67,
       "generated_at_utc": "2027-01-01T13:54:05+00:00",
       "row_count": 2974
     },
     "team_box": {
-      "age_hours": 3.38,
+      "age_hours": 3.39,
       "generated_at_utc": "2027-01-01T14:10:54+00:00",
       "row_count": 5948
     },
     "team_ids": {
-      "age_hours": 3.69,
+      "age_hours": 3.7,
       "generated_at_utc": "2027-01-01T13:52:10+00:00",
       "row_count": 365
     }
